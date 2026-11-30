@@ -1,108 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SYDE 572 course project portfolio">
-  <title>SYDE 572 Projects</title>
-  <style>
-    :root {
-      --navy: #071728;
-      --navy-light: #114b63;
-      --teal: #159a91;
-      --text: #d8e4ef;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      color: white;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(21, 154, 145, .34), transparent 28rem),
-        linear-gradient(135deg, var(--navy), var(--navy-light));
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    main {
-      width: min(720px, 100%);
-      padding: clamp(30px, 6vw, 58px);
-      border: 1px solid rgba(255,255,255,.16);
-      border-radius: 24px;
-      background: rgba(255,255,255,.07);
-      box-shadow: 0 24px 80px rgba(0,0,0,.22);
-      backdrop-filter: blur(12px);
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      color: #8ee2db;
-      font-size: .8rem;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.5rem, 8vw, 5rem);
-      line-height: 1;
-      letter-spacing: -.055em;
-    }
-
-    p {
-      margin: 22px 0 30px;
-      color: var(--text);
-      font-size: 1.08rem;
-      line-height: 1.7;
-    }
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      padding: 13px 18px;
-      border-radius: 11px;
-      color: white;
-      background: var(--teal);
-      font-weight: 800;
-      text-decoration: none;
-      transition: transform .15s ease, background .15s ease;
-    }
-
-    a:hover, a:focus-visible {
-      background: #1cb3a8;
-      transform: translateY(-2px);
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SYDE 572 pattern recognition coursework: optimization, regression, PCA and Isomap, and Naive Bayes classification.">
+  <title>SYDE 572 | Pattern Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-  <main>
-    <p class="eyebrow">University of Waterloo · SYDE 572</p>
-    <h1>Course projects</h1>
-    <p>
-      Assignment 1 explores shortest-distance optimization, numerical methods,
-      and least-squares function fitting.
-    </p>
-    <a href="./assignment1/ieee.html">Open Assignment 1 →</a>
-    <p>
-      Assignment 2 covers linear basis-function regression with polynomial and
-      Gaussian bases, regularization, and cross-validation.
-    </p>
-    <a href="./assignment2_syde572/ieee.html">Open Assignment 2 →</a>
-    <p>
-      Assignment 3 applies principal component analysis and Isomap to the Iris
-      dataset, covering visualization, explained variance, and compression.
-    </p>
-    <a href="./assignment3_syde572/ieee.html">Open Assignment 3 →</a>
-    <p>
-      Assignment 4 implements a Naive Bayes classifier from scratch for review
-      sentiment, with learning curves, bigram features, and domain-transfer tests.
-    </p>
-    <a href="./assignment4_syde572/ieee.html">Open Assignment 4 →</a>
+  <a class="skip" href="#assignments">Skip to assignments</a>
+  <div class="band"></div><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="wordmark" href="../"><b>SYDE</b>Coursework</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="page">SYDE 572</a>
+        <a href="../syde671/">SYDE 671</a>
+        <a href="https://github.com/mzhu296/syde">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="inner">
+      <p class="crumbs"><a href="../">All courses</a><span aria-hidden="true">/</span>SYDE 572</p>
+      <h1 id="page-title">Pattern <em>Recognition</em></h1>
+      <p class="lede">Course projects on numerical optimization, regression, dimensionality reduction, and probabilistic classification.</p>
+      <ul class="meta" aria-label="Contents"><li>4 reports</li><li>Python · NumPy</li></ul>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="section" id="assignments" aria-labelledby="a-h">
+      <div class="inner">
+        <div class="section-head"><h2 id="a-h">Assignments</h2><p>Report · code</p></div>
+        <ul class="grid">
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/572-a1.jpg" alt="Newton's method steps converging on a minimum" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 1</p>
+              <h3><a href="./assignment1/ieee.html">Optimization &amp; Least Squares</a></h3>
+              <p>Shortest-distance optimization, numerical methods such as Newton's method and golden-section search, and least-squares function fitting.</p>
+              <ul class="topics"><li>Newton</li><li>Golden section</li><li>Least squares</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment1/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde572/assignment1">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/572-a2.jpg" alt="Root-mean-square error of Gaussian basis regression" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 2</p>
+              <h3><a href="./assignment2_syde572/ieee.html">Basis-Function Regression</a></h3>
+              <p>Linear regression with polynomial and Gaussian bases, regularization, and cross-validation.</p>
+              <ul class="topics"><li>Polynomial</li><li>Gaussian basis</li><li>Cross-validation</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment2_syde572/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde572/assignment2_syde572">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/572-a3.jpg" alt="PCA compared with Isomap on the Iris dataset" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 3</p>
+              <h3><a href="./assignment3_syde572/ieee.html">PCA &amp; Isomap</a></h3>
+              <p>Principal component analysis and Isomap on the Iris dataset: visualization, explained variance, and compression.</p>
+              <ul class="topics"><li>PCA</li><li>Isomap</li><li>Iris</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment3_syde572/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde572/assignment3_syde572">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/572-a4.jpg" alt="Learning curve of a Naive Bayes sentiment classifier" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 4</p>
+              <h3><a href="./assignment4_syde572/ieee.html">Naive Bayes Classifier</a></h3>
+              <p>A Naive Bayes classifier built from scratch for review sentiment, with learning curves, bigram features, and domain-transfer tests.</p>
+              <ul class="topics"><li>Naive Bayes</li><li>Bigrams</li><li>Domain transfer</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment4_syde572/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde572/assignment4_syde572">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>Benjamin Zhu · Systems Design Engineering · University of Waterloo</span>
+      <a href="../">← All SYDE courses</a>
+    </div>
+  </footer>
 </body>
 </html>

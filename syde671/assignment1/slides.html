@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Slides for SYDE 671 Assignment 1, Part 2: automatic colour reconstruction of Prokudin-Gorskii glass-plate photographs.">
+  <title>SYDE 671 A1 Part 2 Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* Page chrome (dark). The slides themselves keep the Waterloo palette in every theme. */
+    :root {
+      --chrome-bg:#101010; --chrome-ink:#f2f2f2; --chrome-muted:#a8a8a8; --chrome-line:#2c2c2c; --chrome-focus:#fdd24b;
+      --uw-black:#000; --uw-white:#fff; --uw-gold:#fdd24b; --uw-grey:#666;
+      --stripe-1:#f1eca8; --stripe-2:#f9e000; --stripe-3:#fdd24b; --stripe-4:#ebab00;
+      --title-font:"Barlow Condensed","Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+      --body-font:Georgia,"Times New Roman",serif;
+      --ui-font:Verdana,Geneva,sans-serif;
+      --bar-h:52px;
+    }
+    * { box-sizing:border-box; }
+    html,body { height:100%; }
+    body { margin:0; background:var(--chrome-bg); color:var(--chrome-ink); font-family:var(--ui-font); overflow:hidden; }
+    body.overview { overflow:auto; }
+
+    /* ---------- viewer ---------- */
+    #viewer { position:fixed; inset:0 0 var(--bar-h) 0; display:flex; align-items:center; justify-content:center; }
+    body.overview #viewer { position:static; display:block; padding:16px 0 calc(var(--bar-h) + 16px); }
+    .frame { position:relative; flex:none; box-shadow:0 10px 40px rgba(0,0,0,.55); background:#fff; overflow:hidden; }
+    body:not(.overview) .frame { display:none; }
+    body:not(.overview) .frame.active { display:block; }
+    body.overview .frame { margin:0 auto 16px; cursor:pointer; outline-offset:3px; }
+    body.overview .frame.active { outline:3px solid var(--chrome-focus); }
+    .slide { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden;
+             background:#fff; color:#000; font-family:var(--body-font); }
+    .slide.dark { background:#000; color:#fff; }
+
+    /* ---------- toolbar ---------- */
+    #bar { position:fixed; left:0; right:0; bottom:0; height:var(--bar-h); display:flex; align-items:center; gap:.5rem;
+           padding:0 max(.75rem, env(safe-area-inset-left)); background:#0b0b0b; border-top:1px solid var(--chrome-line); z-index:10; }
+    #bar button, #bar a.back { appearance:none; border:1px solid var(--chrome-line); background:#181818; color:var(--chrome-ink);
+           font:600 .8rem/1 var(--ui-font); padding:.6rem .8rem; border-radius:8px; cursor:pointer; text-decoration:none; min-height:36px; }
+    #bar button:hover, #bar a.back:hover { border-color:#555; }
+    #bar button:focus-visible, #bar a.back:focus-visible { outline:2px solid var(--chrome-focus); outline-offset:2px; }
+    #bar button[aria-pressed="true"] { background:var(--uw-gold); color:#000; border-color:var(--uw-gold); }
+    #bar .spacer { flex:1; }
+    #count { min-width:5.5rem; text-align:center; font-size:.8rem; color:var(--chrome-muted); font-variant-numeric:tabular-nums; }
+    @media (max-width:620px) { #bar .hide-sm { display:none; } }
+
+    /* ---------- notes ---------- */
+    #notes { position:fixed; left:0; right:0; bottom:var(--bar-h); max-height:38vh; overflow:auto; padding:1rem max(1rem,5vw);
+             background:rgba(11,11,11,.96); border-top:2px solid var(--uw-gold); color:var(--chrome-ink); font:400 1rem/1.55 var(--body-font); z-index:9; }
+    #notes[hidden] { display:none; }
+    #notes strong { font:700 .7rem var(--ui-font); letter-spacing:.12em; text-transform:uppercase; color:var(--uw-gold); display:block; margin-bottom:.4rem; }
+    .notes { display:none; }
+
+    /* ---------- Waterloo slide furniture ---------- */
+    .band { position:absolute; left:0; top:0; width:100%; height:21px; background:#000; }
+    .stripe { position:absolute; left:0; top:21px; width:100%; height:21px; display:flex; }
+    .stripe i { flex:1; }
+    .stripe i:nth-child(1){background:var(--stripe-1)} .stripe i:nth-child(2){background:var(--stripe-2)}
+    .stripe i:nth-child(3){background:var(--stripe-3)} .stripe i:nth-child(4){background:var(--stripe-4)}
+    .abs { position:absolute; }
+    h1.t, h2.t { position:absolute; left:37px; top:56px; margin:0; font:700 52px/1.05 var(--title-font); text-transform:uppercase; letter-spacing:.005em; }
+    .dark h2.t { color:#fff; }
+    .foot { position:absolute; left:37px; top:670px; font:12px var(--ui-font); text-transform:uppercase; }
+    .page { position:absolute; left:612px; top:670px; font:12px var(--ui-font); text-transform:uppercase; }
+    .dark .foot, .dark .page { color:#fff; }
+    .logo { position:absolute; left:984px; top:637px; width:253px; }
+    .chip { position:absolute; background:var(--uw-gold); color:#000; font:12px/1 var(--ui-font); padding:6px 9px; white-space:nowrap; }
+    .chip.sm { font-size:11px; padding:5px 8px; }
+    .img { position:absolute; display:block; height:auto; }
+
+    ul.b { position:absolute; margin:0; padding:0; list-style:none; }
+    ul.b li { position:relative; padding-left:1.15em; margin:0 0 .5em; line-height:1.28; }
+    ul.b li::before { content:"\25AA"; position:absolute; left:0; top:0; }
+    .dark ul.b li { color:#fff; }
+    .txt { position:absolute; line-height:1.28; }
+    .h { font-weight:700; }
+    .mono { font-family:var(--ui-font); }
+
+    .pipe { position:absolute; left:37px; top:430px; display:flex; align-items:center; gap:0; }
+    .pipe .box { width:253px; height:107px; display:flex; align-items:center; justify-content:center; text-align:center; background:#000; color:#fff; font-size:19px; line-height:1.3; padding:0 14px; }
+    .pipe .box.on { background:var(--uw-gold); color:#000; font-weight:700; }
+    .pipe .arr { width:40px; text-align:center; font-size:30px; }
+
+    @media (prefers-reduced-motion:no-preference) { .frame { animation:fade .18s ease-out; } }
+    @keyframes fade { from { opacity:.0 } to { opacity:1 } }
+    @media print { #bar,#notes{display:none!important} body{overflow:visible} #viewer{position:static;display:block} .frame{display:block!important;break-after:page;box-shadow:none;margin:0} }
+  </style>
+</head>
+<body>
+<main id="viewer" aria-label="SYDE 671 Assignment 1 Part 2 slides">
+
+<!-- 1 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 1: Title">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h1 class="t" style="top:93px;width:600px;font-size:46px;line-height:1.05">Automatic colorization<br>of Prokudin-Gorskii<br>glass-plate photos</h1>
+  <span class="chip" style="left:37px;top:262px;font-size:13px;padding:7px 10px">11/29/2026</span>
+  <div class="txt" style="left:37px;top:500px;width:560px;font-size:14px;color:var(--uw-grey);line-height:1.4">Benjamin Zhu,<br>Systems Design Engineering · SYDE 671, Assignment 1 Part 2</div>
+  <img class="img" src="slides_assets/uw-logo.png" alt="University of Waterloo" style="left:37px;top:594px;width:288px">
+  <img class="img" src="slides_assets/title_cover.jpg" alt="Colour reconstruction of a Russian hay field with carts and workers, from plate 01007a" style="left:640px;top:43px;width:640px;height:677px;object-fit:cover">
+  <aside class="notes">Part 2 of Assignment 1: colourizing the Prokudin-Gorskii glass-plate photographs by aligning three exposures. I'll follow the rubric: objective, what worked, what didn't, how to improve, and applications.</aside>
+</section></div>
+
+<!-- 2 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 2: Objective">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">A. Objective</h2>
+  <ul class="b" style="left:37px;top:144px;width:560px;font-size:23px">
+    <li>Prokudin-Gorskii photographed each scene three times through a blue, green and red filter</li>
+    <li>A scan is one tall grayscale image: the three exposures stacked as B, G, R</li>
+    <li>The camera moved between exposures, so a naive stack shows colour ghosts</li>
+    <li><span class="h">Goal:</span> find the (dx, dy) shift of G and R that aligns them to B, then stack into an RGB image</li>
+    <li>Same parameters for all 24 plates (18 course, 3 Berkeley, 3 Library of Congress)</li>
+  </ul>
+  <img class="img" src="slides_assets/cath_stack.jpg" alt="Scanned glass plate: three grayscale exposures stacked vertically" style="left:627px;top:144px;height:400px;width:152px">
+  <img class="img" src="slides_assets/cath_un.jpg" alt="Naive RGB stack of the cathedral plate showing coloured ghost edges" style="left:798px;top:144px;height:400px;width:465px">
+  <span class="chip" style="left:627px;top:557px">SCANNED PLATE</span>
+  <span class="chip" style="left:798px;top:557px">NAIVE STACK (UNALIGNED)</span>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 2</div>
+  <aside class="notes">In the early 1900s Prokudin-Gorskii shot every scene three times through blue, green and red filters on one glass plate. The scan is one tall grayscale image with the three exposures stacked B, G, R. The camera moved slightly between exposures, so stacking them directly gives colour ghosts. The objective is to find the shift of G and R that lines them up with B automatically, then stack the channels into an RGB image. I ran the same parameters on 24 plates: 18 from the course, 3 Berkeley rubric images and 3 Library of Congress plates.</aside>
+</section></div>
+
+<!-- 3 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 3: Method">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Method: split, align, stack</h2>
+  <span class="chip" style="left:37px;top:144px">STEP 1</span>
+  <div class="txt h" style="left:37px;top:179px;font-size:29px">Split</div>
+  <div class="txt" style="left:37px;top:219px;width:573px;font-size:21px">Cut the scan into thirds by height to get the B, G and R exposures.</div>
+  <span class="chip" style="left:37px;top:307px">STEP 2</span>
+  <div class="txt h" style="left:37px;top:342px;font-size:29px">Align</div>
+  <div class="txt" style="left:37px;top:382px;width:573px;font-size:21px">Keep B fixed. Search integer shifts of G and of R and keep the best-scoring (dx, dy).</div>
+  <span class="chip" style="left:37px;top:470px">STEP 3</span>
+  <div class="txt h" style="left:37px;top:505px;font-size:29px">Stack</div>
+  <div class="txt" style="left:37px;top:545px;width:573px;font-size:21px">Apply the shifts, stack as [R, G, B], crop the wrapped border and save.</div>
+  <img class="img" src="slides_assets/cath_grad.jpg" alt="Aligned colour reconstruction of the cathedral plate" style="left:667px;top:144px;height:440px;width:517px">
+  <span class="chip" style="left:667px;top:597px">CATHEDRAL: G (2, 5), R (3, 12)</span>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 3</div>
+  <aside class="notes">Three steps. Split the scan into thirds. Keep blue fixed and search for the translation that best matches green to blue, and red to blue. Then stack the shifted channels as R, G, B. The cathedral result here: G shifted (2, 5), R shifted (3, 12).</aside>
+</section></div>
+
+<!-- 4 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 4: L2 versus NCC">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Scoring a shift: L2 vs NCC</h2>
+  <span class="chip" style="left:37px;top:144px">L2 (EUCLIDEAN DISTANCE)</span>
+  <div class="txt h" style="left:37px;top:184px;width:600px;font-size:20px">L2 = √( Σ (I₁ − I₂)² ) &nbsp; smaller is better</div>
+  <div class="txt" style="left:37px;top:222px;width:590px;font-size:18.5px">Compares raw brightness. Each filter exposes the same object differently (a red roof is bright in R, dark in B), so L2 can prefer a nearby wrong shift.</div>
+  <span class="chip" style="left:37px;top:349px">NCC (NORMALIZED CROSS-CORRELATION)</span>
+  <div class="txt h" style="left:37px;top:389px;width:600px;font-size:20px">NCC = ⟨I₁, I₂⟩ / (‖I₁‖ ‖I₂‖) &nbsp; larger is better</div>
+  <div class="txt" style="left:37px;top:427px;width:590px;font-size:18.5px">Divides out each channel's brightness, so it rewards matching structure rather than matching brightness. Used for the pyramid.</div>
+  <div class="txt" style="left:37px;top:549px;width:590px;font-size:17px;color:var(--uw-grey)">Search window [−15, 15]²: 961 candidates per channel. L2 and NCC agree on 14 of 18 small plates and differ by 1 px on the other 4.</div>
+  <img class="img" src="slides_assets/l2_heatmap.png" alt="Heatmap of L2 scores for every candidate shift of green and red onto blue, plate 01007a" style="left:693px;top:144px;width:533px">
+  <img class="img" src="slides_assets/ncc_heatmap.png" alt="Heatmap of NCC scores for every candidate shift of green and red onto blue, plate 01007a" style="left:693px;top:394px;width:533px">
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 4</div>
+  <aside class="notes">For every integer shift in a plus or minus 15 pixel window (961 candidates) I score how well the shifted channel matches blue. L2 compares raw brightness, so it is thrown off because each filter makes the same object brighter or darker. NCC divides each image by its norm, so it rewards matching structure. On small plates they agree on 14 of 18 and differ by one pixel on the other four. The heatmaps show every candidate shift for plate 01007a at the coarsest level; the red cross is the selected shift.</aside>
+</section></div>
+
+<!-- 5 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 5: Gaussian pyramid">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Coarse-to-fine Gaussian pyramid</h2>
+  <img class="img" src="slides_assets/levels.png" alt="Gaussian pyramid of plate 01007a, five levels from 3800 by 3238 down to 238 by 203, for the B, G and R exposures" style="left:37px;top:144px;width:773px">
+  <span class="chip" style="left:37px;top:558px">01007A: PYRAMID LEVELS 0 TO 4 (B, G, R ROWS)</span>
+  <ul class="b" style="left:853px;top:144px;width:393px;font-size:21px">
+    <li>Blur with [1, 4, 6, 4, 1] / 16, then keep every 2nd pixel</li>
+    <li>Coarsest level: search ±15 px</li>
+    <li>Each finer level: double the shift, refine ±2 px</li>
+    <li>About 1,000 candidates instead of more than 100,000 at full resolution</li>
+    <li>Shifts up to 162 px recovered in about 3 s per plate</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 5</div>
+  <aside class="notes">Full-resolution scans need shifts up to about 160 pixels, which a plus or minus 15 window cannot reach, and searching a window that big at full resolution would be over a hundred thousand candidates. So I blur with a 1-4-6-4-1 kernel and downsample by two until the image is about 200 pixels. I search plus or minus 15 at the top, then at each finer level double the shift and refine by plus or minus 2. Blur and downsample are implemented by hand. About 0.14 seconds per small plate and 2.6 seconds per large plate for raw NCC.</aside>
+</section></div>
+
+<!-- 6 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 6: What worked, small plates">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">What worked: small plates</h2>
+  <img class="img" src="slides_assets/cath_grad.jpg" alt="Aligned cathedral plate" style="left:37px;top:144px;height:333px;width:392px">
+  <img class="img" src="slides_assets/monastery_grad.jpg" alt="Aligned monastery plate" style="left:450px;top:144px;height:333px;width:389px">
+  <img class="img" src="slides_assets/tobolsk_grad.jpg" alt="Aligned Tobolsk plate" style="left:863px;top:144px;height:333px;width:397px">
+  <span class="chip" style="left:37px;top:488px">CATHEDRAL: G (2, 5), R (3, 12)</span>
+  <span class="chip" style="left:450px;top:488px">MONASTERY: G (2, −3), R (2, 3)</span>
+  <span class="chip" style="left:863px;top:488px">TOBOLSK: G (3, 3), R (3, 6)</span>
+  <ul class="b" style="left:37px;top:539px;width:920px;font-size:18.5px">
+    <li>All 18 small plates align with no visible separation; the same offsets come out of L2, NCC and the pyramid</li>
+    <li>Three Library of Congress plates also work with no parameter changes; about 0.2 s per small plate</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 6</div>
+  <aside class="notes">All 18 low-resolution plates align without visible channel separation, including the three Berkeley rubric images shown here. L2, NCC and the pyramid return the same offsets on cathedral, monastery and tobolsk. The final method takes about 0.2 seconds per small plate. Three extra Library of Congress plates also aligned with no parameter changes.</aside>
+</section></div>
+
+<!-- 7 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 7: What worked, pyramid on large plates">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">What worked: pyramid fixes large plates</h2>
+  <img class="img" src="slides_assets/p1725_ncc.jpg" alt="Plate 01725u aligned with single-scale NCC, showing strong coloured fringes" style="left:37px;top:144px;height:380px;width:440px">
+  <img class="img" src="slides_assets/p1725_grad.jpg" alt="Plate 01725u aligned with the pyramid, sharp with no fringes" style="left:504px;top:144px;height:380px;width:446px">
+  <span class="chip" style="left:37px;top:535px">SINGLE-SCALE NCC: R (13, −10)</span>
+  <span class="chip" style="left:504px;top:535px">PYRAMID: R (77, 162)</span>
+  <ul class="b" style="left:979px;top:144px;width:261px;font-size:17.5px">
+    <li>Red must move 162 px; a ±15 window stops at its boundary</li>
+    <li>The pyramid reaches it in about 3.2 s per plate, well under the 1 minute target</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 7</div>
+  <aside class="notes">On a full-resolution plate like 01725u the red channel has to move 162 pixels. Single-scale NCC is capped at 15 and returns a nonsense (13, minus 10). The pyramid carries the coarse estimate down and lands on (77, 162). The pyramid makes large displacements tractable.</aside>
+</section></div>
+
+<!-- 8 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 8: What didn't work, raw-pixel NCC">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">What didn't work: raw-pixel NCC</h2>
+  <img class="img" src="slides_assets/d1007_ncc.jpg" alt="Detail of plate 01007a with raw-pixel NCC: poles split into red, green and purple copies" style="left:37px;top:144px;width:387px;height:290px">
+  <img class="img" src="slides_assets/d458_ncc.jpg" alt="Detail of plate 00458u with raw-pixel NCC: coloured fringes on every rail" style="left:450px;top:144px;width:387px;height:290px">
+  <img class="img" src="slides_assets/d01725u_ncc.jpg" alt="Detail of plate 01725u with raw-pixel NCC: coloured halo around the turban" style="left:863px;top:144px;width:387px;height:290px">
+  <span class="chip sm" style="left:37px;top:445px">01007A: POLES SPLIT INTO R, G, P</span>
+  <span class="chip sm" style="left:450px;top:445px">00458U: FRINGES ON EVERY RAIL</span>
+  <span class="chip sm" style="left:863px;top:445px">01725U: HALO AROUND TURBAN</span>
+  <ul class="b" style="left:37px;top:496px;width:1180px;font-size:18px">
+    <li>4 of 6 full-resolution plates show fringes, a 5th a mild offset; the offsets are close but off by a few pixels</li>
+    <li>Score surface is almost flat: best and worst candidates scored 0.9604 vs 0.9595 on 00458u</li>
+    <li>A fixed-pixel crop shrinks from about 12% to 2–3% of each side, so dark plate borders enter the score</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 8</div>
+  <aside class="notes">Raw-pixel pyramid NCC found the right neighbourhood on every large plate but left visible colour fringes on four of the six: 00458u, 01007a, 01657u and 01725u, with a milder offset on 01047u. Two causes. First, plain NCC on non-negative pixels is nearly flat: on 00458u the best and worst candidates scored 0.9604 and 0.9595, so noise and brightness differences decide. Second, the scoring crop was a fixed number of pixels, shrinking from about 12 percent at the coarsest level to 2 to 3 percent at full resolution, so dark plate borders were scored.</aside>
+</section></div>
+
+<!-- 9 ============================================================ -->
+<div class="frame"><section class="slide" aria-label="Slide 9: The fix">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">The fix: edge features + zero-mean NCC</h2>
+  <ul class="b" style="left:37px;top:144px;width:560px;font-size:20px">
+    <li><span class="h">Sobel gradient magnitude</span> at every pyramid level: edges stay put when R, G, B brightness differs</li>
+    <li><span class="h">Zero-mean NCC:</span> unrelated shifts score near 0, not near 1</li>
+    <li><span class="h">Proportional crop</span> of at least 10% per side: plate borders never enter the score</li>
+    <li>Score peak 10–100× sharper (00458u green spread 0.0009 → 0.0202)</li>
+    <li>All 24 plates align; small plates unchanged to within 1 px; +0.6 s per large plate</li>
+  </ul>
+  <img class="img" src="slides_assets/d1007_ncc.jpg" alt="Plate 01007a detail, raw NCC: fringes" style="left:637px;top:144px;width:300px;height:225px">
+  <img class="img" src="slides_assets/d1007_grad.jpg" alt="Plate 01007a detail, gradient pyramid: sharp" style="left:949px;top:144px;width:300px;height:225px">
+  <img class="img" src="slides_assets/d458_ncc.jpg" alt="Plate 00458u detail, raw NCC: fringes" style="left:637px;top:381px;width:300px;height:225px">
+  <img class="img" src="slides_assets/d458_grad.jpg" alt="Plate 00458u detail, gradient pyramid: sharp" style="left:949px;top:381px;width:300px;height:225px">
+  <span class="chip sm" style="left:643px;top:150px">01007A · RAW NCC</span>
+  <span class="chip sm" style="left:955px;top:150px">01007A · GRADIENT</span>
+  <span class="chip sm" style="left:643px;top:387px">00458U · RAW NCC</span>
+  <span class="chip sm" style="left:955px;top:387px">00458U · GRADIENT</span>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 9</div>
+  <aside class="notes">Three changes with one fixed parameter set. Sobel gradient magnitude at every pyramid level, because an edge sits in the same place in all three exposures even when brightness differs. Zero-mean NCC so unrelated shifts score near zero instead of near one. And a proportional crop of at least 10 percent per side so borders never enter the score. The score peak becomes 10 to 100 times more distinct: on 00458u the best-to-worst spread goes from 0.0009 to 0.0202 for green. On the 18 small plates the result is unchanged or within 1 pixel, so nothing broke, and all 24 plates now align.</aside>
+</section></div>
+
+<!-- 10 =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 10: What still doesn't work">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">What still doesn't work</h2>
+  <ul class="b" style="left:37px;top:144px;width:600px;font-size:20px">
+    <li><span class="h">00458u:</span> faint halo on the far-right railing; the rest is sharp, so a single translation cannot model the lens distortion or plate warp</li>
+    <li><span class="h">00056v:</span> colour speckle in the sky; every method gives the same offsets, so it is emulsion damage, not misalignment</li>
+    <li>Narrow coloured source borders remain (no automatic border detection)</li>
+    <li>Whole-pixel shifts only; one global translation per channel</li>
+  </ul>
+  <img class="img" src="slides_assets/d458_grad.jpg" alt="Plate 00458u detail with the gradient pyramid: sharp except a faint halo on the far-right railing" style="left:693px;top:144px;width:533px;height:400px">
+  <span class="chip sm" style="left:693px;top:557px">00458U · GRADIENT PYRAMID: HALO ON FAR-RIGHT RAILING</span>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 10</div>
+  <aside class="notes">Even the final method has limits. 00458u keeps a faint halo on the far-right railing while the rest is sharp, which points to lens distortion or plate warping that one global translation cannot model. 00056v has magenta, green and cyan speckle in the sky; every method gives identical offsets, so that is emulsion damage, not misalignment. There is no automatic border detection, so narrow coloured source borders remain, and shifts are whole pixels only.</aside>
+</section></div>
+
+<!-- 11 =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 11: How to improve">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">D. How to improve the results</h2>
+  <div class="txt h" style="left:37px;top:144px;font-size:27px">Better alignment</div>
+  <ul class="b" style="left:37px;top:196px;width:560px;font-size:23px">
+    <li>Search small rotations and scales, or fit an affine / homography</li>
+    <li>Align per patch instead of one global shift, to handle plate warp</li>
+    <li>Sub-pixel refinement of the final shift</li>
+    <li>Cross-channel metrics such as mutual information</li>
+    <li>Feature-based matching (e.g. ORB, SIFT) as a coarse initializer</li>
+  </ul>
+  <div class="txt h" style="left:667px;top:144px;font-size:27px">Better output</div>
+  <ul class="b" style="left:667px;top:196px;width:573px;font-size:23px">
+    <li>Automatic border detection and cropping</li>
+    <li>Contrast and white-balance correction</li>
+    <li>Detect and inpaint dust, scratches and emulsion speckle</li>
+    <li>Report an alignment-confidence score so failures flag themselves</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 11</div>
+  <aside class="notes">Two groups of improvements. A richer alignment model: rotation and scale, or a full affine or homography, applied locally per patch for plate warp, plus sub-pixel refinement and cross-channel metrics like mutual information. And better output: automatic border detection and cropping, contrast and white-balance correction, and cleaning of emulsion damage.</aside>
+</section></div>
+
+<!-- 12 =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 12: Applications">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">E. Where the technique applies</h2>
+  <ul class="b" style="left:37px;top:144px;width:560px;font-size:23px">
+    <li>Multispectral and satellite band registration</li>
+    <li>Medical image registration across modalities (MRI, CT, PET)</li>
+    <li>Panorama, HDR and burst-photo alignment</li>
+  </ul>
+  <ul class="b" style="left:667px;top:144px;width:573px;font-size:23px">
+    <li>Video stabilization and optical-flow initialization</li>
+    <li>Stereo and structure from motion: coarse-to-fine matching</li>
+    <li>Film and document scan restoration</li>
+  </ul>
+  <div class="txt mono h" style="left:37px;top:387px;font-size:14px;letter-spacing:.06em">AS A PIPELINE STAGE</div>
+  <div class="pipe" role="img" aria-label="Pipeline: acquire and split channels, then align with pyramid and edge NCC, then warp and merge, then colour correct and crop">
+    <div class="box">Acquire / split<br>channels</div><div class="arr" aria-hidden="true">→</div>
+    <div class="box on">Align<br>(pyramid + edge NCC)</div><div class="arr" aria-hidden="true">→</div>
+    <div class="box">Warp and merge</div><div class="arr" aria-hidden="true">→</div>
+    <div class="box">Colour correct<br>and crop</div>
+  </div>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 12</div>
+  <aside class="notes">The core idea is robust translation estimation, coarse to fine, on features that survive intensity differences. That appears in multispectral and satellite band registration, medical registration across modalities, panorama and HDR or burst alignment, video stabilization, and as the initial step in stereo and structure from motion. In a pipeline it sits between acquisition and warping or merging.</aside>
+</section></div>
+
+<!-- 13 =========================================================== -->
+<div class="frame"><section class="slide dark" aria-label="Slide 13: Summary">
+  <div class="band" style="background:#000"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t" style="top:70px;font-size:56px">Summary</h2>
+  <ul class="b" style="left:37px;top:186px;width:1180px;font-size:23px">
+    <li>Objective: align the B, G, R exposures of each glass plate to produce a colour image</li>
+    <li>Worked: coarse-to-fine NCC alignment on all 24 plates, about 0.2 s (small) and 3.2 s (large)</li>
+    <li>Didn't: raw-pixel NCC left fringes on 4 of 6 large plates; fixed with Sobel edges + zero-mean NCC + proportional crop</li>
+    <li>Next: rotation and scale search, per-patch alignment, auto border crop</li>
+  </ul>
+  <div class="txt" style="left:37px;top:506px;font:700 40px var(--title-font);color:var(--uw-gold);text-transform:uppercase">Questions?</div>
+  <img class="img" src="slides_assets/uw-logo-reverse.png" alt="University of Waterloo" style="left:37px;top:594px;width:288px">
+  <aside class="notes">Recap against the rubric, then questions.</aside>
+</section></div>
+
+</main>
+
+<aside id="notes" hidden aria-live="polite"><strong>Speaker notes</strong><span id="notes-text"></span></aside>
+
+<nav id="bar" aria-label="Slide controls">
+  <a class="back hide-sm" href="../" title="Back to SYDE 671">← Course</a>
+  <a class="back hide-sm" href="./ieee.html" title="Read the full Assignment 1 report">Report</a>
+  <span class="spacer"></span>
+  <button id="prev" type="button" aria-label="Previous slide">◀</button>
+  <span id="count" aria-live="polite">1 / 13</span>
+  <button id="next" type="button" aria-label="Next slide">▶</button>
+  <span class="spacer"></span>
+  <button id="btn-notes" type="button" aria-pressed="false" title="Toggle speaker notes (N)">Notes</button>
+  <button id="btn-overview" type="button" aria-pressed="false" title="Toggle scroll view (O)">Scroll view</button>
+  <button id="btn-full" type="button" class="hide-sm" title="Fullscreen (F)">Fullscreen</button>
+</nav>
+
+<script>
+(function () {
+  var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));
+  var N = frames.length, cur = 0, overview = false, W = 1280, H = 720;
+  var notesBox = document.getElementById("notes"), notesText = document.getElementById("notes-text");
+  var count = document.getElementById("count");
+  var bNotes = document.getElementById("btn-notes"), bOv = document.getElementById("btn-overview");
+
+  function safe(fn) { try { return fn(); } catch (e) { return null; } }
+
+  function layout() {
+    var vw = window.innerWidth, vh = window.innerHeight - 52, s;
+    if (overview) s = Math.min((vw - 32) / W, 1.1);
+    else s = Math.min(vw / W, vh / H);
+    frames.forEach(function (f) {
+      f.style.width = Math.floor(W * s) + "px";
+      f.style.height = Math.floor(H * s) + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+
+  function show(i, fromHash) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    frames.forEach(function (f, k) { f.classList.toggle("active", k === cur); });
+    count.textContent = (cur + 1) + " / " + N;
+    var n = frames[cur].querySelector(".notes");
+    notesText.textContent = n ? n.textContent : "";
+    if (!fromHash) safe(function () { history.replaceState(null, "", "#" + (cur + 1)); });
+    if (overview) frames[cur].scrollIntoView({ block: "center" });
+  }
+
+  function setOverview(on) {
+    overview = on;
+    document.body.classList.toggle("overview", on);
+    bOv.setAttribute("aria-pressed", String(on));
+    layout();
+    show(cur, true);
+  }
+  function setNotes(on) {
+    notesBox.hidden = !on;
+    bNotes.setAttribute("aria-pressed", String(on));
+  }
+
+  document.getElementById("prev").onclick = function () { show(cur - 1); };
+  document.getElementById("next").onclick = function () { show(cur + 1); };
+  bNotes.onclick = function () { setNotes(notesBox.hidden); };
+  bOv.onclick = function () { setOverview(!overview); };
+  document.getElementById("btn-full").onclick = function () {
+    safe(function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    });
+  };
+  frames.forEach(function (f, k) {
+    f.addEventListener("click", function () {
+      if (overview) { cur = k; setOverview(false); show(k); }
+      else if (!window.getSelection().toString()) show(cur + 1);
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter" && e.target === document.body) { if (!overview || k !== " ") { e.preventDefault(); show(cur + 1); } }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (k === "Home") { e.preventDefault(); show(0); }
+    else if (k === "End") { e.preventDefault(); show(N - 1); }
+    else if (k === "n" || k === "N") setNotes(notesBox.hidden);
+    else if (k === "o" || k === "O") setOverview(!overview);
+    else if (k === "f" || k === "F") document.getElementById("btn-full").click();
+    else if (k === "Escape" && overview) setOverview(false);
+  });
+
+  var x0 = null;
+  document.getElementById("viewer").addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.getElementById("viewer").addEventListener("touchend", function (e) {
+    if (x0 === null || overview) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) { show(cur + (dx < 0 ? 1 : -1)); e.preventDefault(); }
+  });
+
+  window.addEventListener("resize", layout);
+  window.addEventListener("hashchange", function () {
+    var n = parseInt(location.hash.slice(1), 10); if (n) show(n - 1, true);
+  });
+
+  var start = parseInt(location.hash.slice(1), 10);
+  if (window.innerWidth < 720 && window.innerWidth < window.innerHeight) { overview = true; document.body.classList.add("overview"); bOv.setAttribute("aria-pressed", "true"); }
+  layout();
+  show(start ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

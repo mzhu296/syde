@@ -3,43 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SYDE 671 computer vision coursework and image alignment results.">
+  <meta name="description" content="SYDE 671 computer vision coursework: image alignment, filtering, photo mosaics, structure from motion, and optical flow.">
   <title>SYDE 671 | Computer Vision</title>
-  <style>
-    :root { color-scheme:dark; --ink:#f5f8fb; --muted:#afc0cc; --teal:#70e0d3; --panel:#102d3e; --line:#28495c; }
-    * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; color:var(--ink); background:radial-gradient(circle at 85% 12%,#174f59,transparent 30rem),#071a27; font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
-    main { width:min(900px,calc(100% - 2rem)); margin:0 auto; padding:clamp(2rem,7vw,5rem) 0; }
-    nav a { color:var(--teal); font-weight:750; text-decoration:none; }
-    header { padding:clamp(3rem,8vw,6rem) 0; }
-    .eyebrow { margin:0 0 .8rem; color:var(--teal); font-size:.82rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(3rem,9vw,6rem); line-height:.95; letter-spacing:-.06em; }
-    .intro { max-width:600px; color:var(--muted); font-size:1.08rem; line-height:1.7; }
-    .files { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; }
-    .files a { min-height:150px; padding:1.3rem; border:1px solid var(--line); border-radius:16px; color:var(--ink); background:rgba(16,45,62,.85); text-decoration:none; transition:transform .2s ease,border-color .2s ease; }
-    .files a:hover,.files a:focus-visible { transform:translateY(-3px); border-color:var(--teal); }
-    .files a.primary { grid-column:1/-1; min-height:190px; border-color:rgba(112,224,211,.6); background:linear-gradient(135deg,rgba(20,73,85,.98),rgba(16,45,62,.88)); }
-    .files strong { display:block; margin-bottom:.55rem; font-size:1.15rem; }
-    .files .primary strong { font-size:1.5rem; }
-    .files span { color:var(--muted); line-height:1.5; }
-    @media (max-width:680px) { .files { grid-template-columns:1fr; } .files a.primary { grid-column:auto; } }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-  <main>
-    <nav><a href="../">← All SYDE courses</a></nav>
-    <header>
-      <p class="eyebrow">University of Waterloo · SYDE 671</p>
-      <h1>Computer Vision</h1>
-      <p class="intro">Assignment reports and results for image alignment, filtering, hybrid images, mosaics, and epipolar geometry, structure from motion, and optical flow.</p>
-    </header>
-    <section class="files" aria-label="Course files">
-      <a class="primary" href="./assignment1/ieee.html"><strong>Assignment 1 report ↗</strong><span>Read the complete IEEE-style methodology, numerical results, image comparisons, and analysis for all 18 supplied glass plates.</span></a>
-      <a class="primary" href="./assignment2_syde671/ieee.html"><strong>Assignment 2 report ↗</strong><span>Explore convolution, edge detection, sharpening, hybrid images, Gaussian and Laplacian stacks, and multiresolution blending.</span></a>
-      <a class="primary" href="./assignment3_syde671/ieee.html"><strong>Assignment 3 report ↗</strong><span>Follow homography estimation, inverse warping and rectification, blended mosaics, and automatic stitching with Harris corners, ANMS, feature descriptors, and RANSAC.</span></a>
-      <a class="primary" href="./assignment4_syde671/ieee.html"><strong>Assignment 4 report ↗</strong><span>Work through the eight-point algorithm, image rectification, affine factorization, and projective structure from motion with triangulation and a reconstructed statue.</span></a>
-      <a class="primary" href="./assignment5_syde671/ieee.html"><strong>Assignment 5 report ↗</strong><span>Compare single-scale Lucas–Kanade and Horn–Schunck optical flow on synthetic, rotating-sphere, and corridor sequences, with window-size and smoothness tradeoffs.</span></a>
+  <a class="skip" href="#assignments">Skip to assignments</a>
+  <div class="band"></div><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="wordmark" href="../"><b>SYDE</b>Coursework</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../syde572/">SYDE 572</a>
+        <a href="./" aria-current="page">SYDE 671</a>
+        <a href="https://github.com/mzhu296/syde">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="inner">
+      <p class="crumbs"><a href="../">All courses</a><span aria-hidden="true">/</span>SYDE 671</p>
+      <h1 id="page-title">Computer <em>Vision</em></h1>
+      <p class="lede">Assignment reports and results for image alignment, filtering, hybrid images, mosaics, epipolar geometry, structure from motion, and optical flow.</p>
+      <ul class="meta" aria-label="Contents"><li>5 reports</li><li>Slides for Assignment 1</li><li>Python · NumPy</li></ul>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="section" id="assignments" aria-labelledby="a-h">
+      <div class="inner">
+        <div class="section-head"><h2 id="a-h">Assignments</h2><p>Report · slides · code</p></div>
+        <ul class="grid three">
+
+          <li class="card">
+            <div class="thumb"><img src="../assets/thumbs/671-a1.jpg" alt="Colour reconstruction of a cathedral from aligned glass-plate exposures" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 1</p>
+              <h3><a href="./assignment1/ieee.html">Colorizing Glass Plates</a></h3>
+              <p>Align Prokudin-Gorskii blue, green and red exposures with L2 and NCC, a Gaussian pyramid, and Sobel edge features. Includes camera-perspective exercises.</p>
+              <ul class="topics"><li>Gaussian pyramid</li><li>NCC</li><li>Dolly zoom</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment1/ieee.html">Report</a></li>
+                <li><a href="./assignment1/slides.html">Slides</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde671/assignment1">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb"><img src="../assets/thumbs/671-a2.jpg" alt="Blended apple and orange image made with a Laplacian stack" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 2</p>
+              <h3><a href="./assignment2_syde671/ieee.html">Filters &amp; Frequencies</a></h3>
+              <p>Convolution, edge detection, sharpening, hybrid images, Gaussian and Laplacian stacks, and multiresolution blending.</p>
+              <ul class="topics"><li>Hybrid images</li><li>Laplacian stack</li><li>Blending</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment2_syde671/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde671/assignment2_syde671">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb"><img src="../assets/thumbs/671-a3.jpg" alt="Automatically stitched river panorama" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 3</p>
+              <h3><a href="./assignment3_syde671/ieee.html">Photo Mosaics</a></h3>
+              <p>Homography estimation, inverse warping and rectification, blended mosaics, and automatic stitching with Harris corners, ANMS, descriptors, and RANSAC.</p>
+              <ul class="topics"><li>Homography</li><li>Harris</li><li>RANSAC</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment3_syde671/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde671/assignment3_syde671">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/671-a4.jpg" alt="Dense 3D reconstruction of a statue from multiple views" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 4</p>
+              <h3><a href="./assignment4_syde671/ieee.html">Epipolar Geometry &amp; SfM</a></h3>
+              <p>The eight-point algorithm, image rectification, affine factorization, and projective structure from motion with triangulation and a reconstructed statue.</p>
+              <ul class="topics"><li>Eight-point</li><li>Rectification</li><li>Triangulation</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment4_syde671/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde671/assignment4_syde671">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="card">
+            <div class="thumb fit"><img src="../assets/thumbs/671-a5.jpg" alt="Lucas-Kanade optical flow field on a rotating sphere" loading="lazy"></div>
+            <div class="card-body">
+              <p class="tag">Assignment 5</p>
+              <h3><a href="./assignment5_syde671/ieee.html">Optical Flow</a></h3>
+              <p>Single-scale Lucas–Kanade and Horn–Schunck on synthetic, rotating-sphere, and corridor sequences, with window-size and smoothness tradeoffs.</p>
+              <ul class="topics"><li>Lucas–Kanade</li><li>Horn–Schunck</li></ul>
+              <ul class="links">
+                <li><a class="primary" href="./assignment5_syde671/ieee.html">Report</a></li>
+                <li><a href="https://github.com/mzhu296/syde/tree/main/syde671/assignment5_syde671">Code ↗</a></li>
+              </ul>
+            </div>
+          </li>
+
+        </ul>
+      </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>Benjamin Zhu · Systems Design Engineering · University of Waterloo</span>
+      <a href="../">← All SYDE courses</a>
+    </div>
+  </footer>
 </body>
 </html>

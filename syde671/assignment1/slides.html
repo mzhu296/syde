@@ -85,6 +85,22 @@
     .pipe .box.on { background:var(--uw-gold); color:#000; font-weight:700; }
     .pipe .arr { width:40px; text-align:center; font-size:30px; }
 
+    /* ---------- live alignment demo ---------- */
+    .demo-btn { appearance:none; cursor:pointer; border:2px solid #000; background:#fff; color:#000; padding:9px 14px; font:700 13px/1 var(--ui-font); letter-spacing:.05em; text-transform:uppercase; }
+    .demo-btn:hover { background:var(--uw-gold); }
+    .demo-btn.primary { background:#000; color:#fff; }
+    .demo-btn.primary:hover { background:var(--uw-gold); color:#000; }
+    .demo-btn[aria-pressed="true"] { background:var(--uw-gold); }
+    .demo-btn:focus-visible, .demo input:focus-visible, .demo select:focus-visible { outline:3px solid #0b57d0; outline-offset:2px; }
+    .demo select { font:13px var(--ui-font); padding:8px; border:2px solid #000; background:#fff; color:#000; }
+    .demo input[type=range] { width:230px; accent-color:#000; vertical-align:middle; }
+    .score { position:absolute; width:380px; padding:10px 14px; background:#f3f3f1; border-left:8px solid var(--uw-gold); }
+    .score .lab { font:700 12px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; }
+    .score .val { font:700 40px/1.1 var(--title-font); letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+    .score .best { font:13px var(--ui-font); color:#444; }
+    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    #align-demo:not(.ready) canvas { background:#ddd; }
+
     @media (prefers-reduced-motion:no-preference) { .frame { animation:fade .18s ease-out; } }
     @keyframes fade { from { opacity:.0 } to { opacity:1 } }
     @media print { #bar,#notes{display:none!important} body{overflow:visible} #viewer{position:static;display:block} .frame{display:block!important;break-after:page;box-shadow:none;margin:0} }
@@ -160,6 +176,58 @@
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
   <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 4</div>
   <aside class="notes">For every integer shift in a plus or minus 15 pixel window (961 candidates) I score how well the shifted channel matches blue. L2 compares raw brightness, so it is thrown off because each filter makes the same object brighter or darker. NCC divides each image by its norm, so it rewards matching structure. On small plates they agree on 14 of 18 and differ by one pixel on the other four. The heatmaps show every candidate shift for plate 01007a at the coarsest level; the red cross is the selected shift.</aside>
+</section></div>
+
+<!-- 4b =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 5: Live demo">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Live demo: searching for the best shift</h2>
+  <div id="align-demo" class="demo">
+    <canvas id="dm-canvas" class="abs" width="350" height="301" role="img" aria-label="Red, green and blue exposures of the cathedral plate overlaid; the red and green exposures shift as the search runs" style="left:37px;top:144px;width:520px;height:447px;background:#ddd"></canvas>
+    <span class="chip" style="left:37px;top:601px">R, G SHIFTED ONTO B · CATHEDRAL</span>
+
+    <div id="dm-status" class="txt h" style="left:590px;top:144px;width:650px;font-size:20px">Press Play</div>
+    <div id="dm-shift" class="txt" style="left:590px;top:176px;width:380px;font:700 32px/1.1 var(--title-font);letter-spacing:.02em;white-space:pre">dx = 0   dy = 0</div>
+
+    <div class="score" style="left:590px;top:228px">
+      <div class="lab">L2 distance · smaller is better</div>
+      <div class="val" id="dm-l2">–</div>
+      <div class="best">best so far: <span id="dm-l2-best">not tried yet</span></div>
+    </div>
+    <div class="score" style="left:590px;top:358px">
+      <div class="lab">NCC · larger is better</div>
+      <div class="val" id="dm-ncc">–</div>
+      <div class="best">best so far: <span id="dm-ncc-best">not tried yet</span></div>
+    </div>
+
+    <canvas id="dm-heat" class="abs" width="217" height="217" role="img" aria-label="Heatmap of the score of every shift tried; brighter is better" style="left:1000px;top:228px;width:240px;height:240px"></canvas>
+    <div id="dm-heat-cap" class="txt mono" style="left:1000px;top:474px;width:240px;font-size:12px;line-height:1.35">Green → Blue: every shift tried</div>
+    <div class="txt" style="left:1000px;top:502px;width:240px;font-size:0;display:flex;gap:6px">
+      <button class="demo-btn" type="button" data-metric="l2" aria-pressed="false">L2 map</button>
+      <button class="demo-btn" type="button" data-metric="ncc" aria-pressed="true">NCC map</button>
+    </div>
+
+    <div class="txt" style="left:590px;top:496px;width:400px;font-size:0;display:flex;gap:8px;align-items:center">
+      <button class="demo-btn primary" id="dm-play" type="button">Play</button>
+      <button class="demo-btn" id="dm-restart" type="button">Restart</button>
+      <label class="mono" style="font-size:12px">Speed
+        <select id="dm-speed" aria-label="Animation speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select></label>
+    </div>
+
+    <div class="txt mono" style="left:590px;top:546px;width:400px;font-size:12px"><strong>TRY IT:</strong> choose a channel, then drag</div>
+    <div class="txt" style="left:590px;top:572px;width:400px;font-size:0;display:flex;gap:8px">
+      <button class="demo-btn" type="button" data-view="G" aria-pressed="true">Green</button>
+      <button class="demo-btn" type="button" data-view="R" aria-pressed="false">Red</button>
+    </div>
+    <div class="txt mono" style="left:590px;top:610px;width:400px;font-size:13px;line-height:2.1">
+      <label>dx <input id="dm-dx" type="range" min="-15" max="15" step="1" value="0"> <b id="dm-dxv">0</b></label><br>
+      <label>dy <input id="dm-dy" type="range" min="-15" max="15" step="1" value="0"> <b id="dm-dyv">0</b></label>
+    </div>
+    <p class="sr" id="dm-sr" aria-live="polite"></p>
+  </div>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 5</div>
+  <aside class="notes">This is the actual search, running live in the browser on the cathedral plate. The red and green exposures are shifted over the blue one, trying every integer shift in a plus or minus 15 window. For each shift the two scores update: L2, where smaller is better, and NCC, where larger is better. The heatmap fills in as shifts are tried; the red cross marks the best so far. First green is aligned to blue, then red. It ends on green (2, 5) and red (3, 12), the same offsets as in the report. You can pause and drag the sliders to try your own shift and see the score respond.</aside>
 </section></div>
 
 <!-- 5 ============================================================ -->
@@ -359,6 +427,8 @@
   <button id="btn-full" type="button" class="hide-sm" title="Fullscreen (F)">Fullscreen</button>
 </nav>
 
+<script src="slides_assets/cathedral_plate.js"></script>
+<script src="slides_assets/align_demo.js"></script>
 <script>
 (function () {
   var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));
@@ -366,6 +436,14 @@
   var notesBox = document.getElementById("notes"), notesText = document.getElementById("notes-text");
   var count = document.getElementById("count");
   var bNotes = document.getElementById("btn-notes"), bOv = document.getElementById("btn-overview");
+
+  /* keep slide numbers right even when slides are added or reordered */
+  frames.forEach(function (f, i) {
+    var pg = f.querySelector(".page"); if (pg) pg.textContent = "Page " + (i + 1);
+    var sec = f.firstElementChild, lab = sec.getAttribute("aria-label") || "";
+    sec.setAttribute("aria-label", "Slide " + (i + 1) + lab.replace(/^Slide \d+/, ""));
+  });
+  function isControl(el) { return !!(el && el.closest && el.closest("button,input,select,textarea,a,canvas,label")); }
 
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
 
@@ -388,6 +466,7 @@
     notesText.textContent = n ? n.textContent : "";
     if (!fromHash) safe(function () { history.replaceState(null, "", "#" + (cur + 1)); });
     if (overview) frames[cur].scrollIntoView({ block: "center" });
+    document.dispatchEvent(new CustomEvent("slidechange", { detail: cur }));
   }
 
   function setOverview(on) {
@@ -413,7 +492,8 @@
     });
   };
   frames.forEach(function (f, k) {
-    f.addEventListener("click", function () {
+    f.addEventListener("click", function (e) {
+      if (isControl(e.target)) return;
       if (overview) { cur = k; setOverview(false); show(k); }
       else if (!window.getSelection().toString()) show(cur + 1);
     });
@@ -421,7 +501,10 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = e.key;
+    var k = e.key, tg = e.target;
+    if (tg && tg.closest && tg.closest("select,textarea")) return;
+    if (tg && tg.tagName === "INPUT" && tg.type === "range" && (k.indexOf("Arrow") === 0 || k === "Home" || k === "End" || k === "PageUp" || k === "PageDown")) return;
+    if (tg && tg.tagName === "BUTTON" && (k === " " || k === "Enter")) return;
     if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter" && e.target === document.body) { if (!overview || k !== " ") { e.preventDefault(); show(cur + 1); } }
     else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); show(cur - 1); }
     else if (k === "Home") { e.preventDefault(); show(0); }
@@ -435,7 +518,7 @@
   var x0 = null;
   document.getElementById("viewer").addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   document.getElementById("viewer").addEventListener("touchend", function (e) {
-    if (x0 === null || overview) return;
+    if (x0 === null || overview || isControl(e.target)) { x0 = null; return; }
     var dx = e.changedTouches[0].clientX - x0; x0 = null;
     if (Math.abs(dx) > 50) { show(cur + (dx < 0 ? 1 : -1)); e.preventDefault(); }
   });

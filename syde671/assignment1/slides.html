@@ -101,6 +101,19 @@
     .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     #align-demo:not(.ready) canvas { background:#ddd; }
 
+    .pd-step { flex:1; min-width:0; padding:7px 8px; border:2px solid #000; background:#fff; color:#000; font:11px/1.35 var(--ui-font); }
+    .pd-step b { display:block; font-size:11px; letter-spacing:.06em; }
+    .pd-step span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pd-step .r { min-height:1.35em; font-size:10.5px; }
+    .pd-step.now { background:var(--uw-gold); }
+    .pd-step.done { background:#000; color:#fff; }
+    .pcard { position:absolute; left:590px; width:653px; height:140px; padding:10px 14px; background:#f3f3f1; border-left:8px solid var(--uw-gold); }
+    .pcard .lab { font:700 12px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; }
+    .pcard .ln { font:15px/1.45 var(--ui-font); margin-top:5px; font-variant-numeric:tabular-nums; }
+    .pcard .ln b { font-weight:700; }
+    .pcard .sub { font:12px/1.4 var(--ui-font); color:#555; margin-top:3px; }
+    .pcard canvas { position:absolute; right:12px; top:8px; width:124px; height:124px; }
+
     @media (prefers-reduced-motion:no-preference) { .frame { animation:fade .18s ease-out; } }
     @keyframes fade { from { opacity:.0 } to { opacity:1 } }
     @media print { #bar,#notes{display:none!important} body{overflow:visible} #viewer{position:static;display:block} .frame{display:block!important;break-after:page;box-shadow:none;margin:0} }
@@ -246,6 +259,48 @@
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
   <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 5</div>
   <aside class="notes">Full-resolution scans need shifts up to about 160 pixels, which a plus or minus 15 window cannot reach, and searching a window that big at full resolution would be over a hundred thousand candidates. So I blur with a 1-4-6-4-1 kernel and downsample by two until the image is about 200 pixels. I search plus or minus 15 at the top, then at each finer level double the shift and refine by plus or minus 2. Blur and downsample are implemented by hand. About 0.14 seconds per small plate and 2.6 seconds per large plate for raw NCC.</aside>
+</section></div>
+
+<!-- 5b =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 7: Live pyramid demo">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Live demo: coarse to fine</h2>
+  <div id="pyr-demo" class="demo">
+    <canvas id="pd-canvas" class="abs" width="1596" height="1360" role="img" aria-label="Red, green and blue exposures of plate 01007a overlaid at the current pyramid level" style="left:37px;top:144px;width:520px;height:443px;background:#ddd"></canvas>
+    <div id="pd-tracker" class="abs" style="left:37px;top:597px;width:520px;display:flex;gap:5px"></div>
+
+    <div id="pd-status" class="txt h" style="left:590px;top:144px;width:653px;font-size:20px">Loading the plate (1.6 MB)…</div>
+
+    <div class="pcard" style="top:184px">
+      <div class="lab">Green → Blue</div>
+      <div class="ln">trying: <span id="pd-g-try">–</span></div>
+      <div class="ln"><b>best: <span id="pd-g-best">not tried yet</span></b></div>
+      <div class="sub" id="pd-g-plate"></div>
+      <canvas id="pd-heat-G" width="124" height="124" role="img" aria-label="Score of every shift tried for green"></canvas>
+    </div>
+    <div class="pcard" style="top:334px">
+      <div class="lab">Red → Blue</div>
+      <div class="ln">trying: <span id="pd-r-try">–</span></div>
+      <div class="ln"><b>best: <span id="pd-r-best">not tried yet</span></b></div>
+      <div class="sub" id="pd-r-plate"></div>
+      <canvas id="pd-heat-R" width="124" height="124" role="img" aria-label="Score of every shift tried for red"></canvas>
+    </div>
+
+    <div id="pd-tried" class="txt" style="left:590px;top:488px;width:653px;font:14px/1.45 var(--ui-font)">Shifts tried per channel so far: <b>0</b></div>
+    <div id="pd-final" class="txt" style="left:590px;top:530px;width:653px;font:12px/1.45 var(--ui-font);color:#444"></div>
+
+    <div class="txt" style="left:590px;top:582px;width:650px;font-size:0;display:flex;gap:8px;align-items:center">
+      <button class="demo-btn primary" id="pd-play" type="button">Play</button>
+      <button class="demo-btn" id="pd-next" type="button">Next level</button>
+      <button class="demo-btn" id="pd-restart" type="button">Restart</button>
+      <label class="mono" style="font-size:12px">Speed
+        <select id="pd-speed" aria-label="Animation speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select></label>
+    </div>
+    <p class="sr" id="pd-sr" aria-live="polite"></p>
+  </div>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 7</div>
+  <aside class="notes">This runs the final method live on plate 01007a, scaled to half size so the page stays small; the browser builds the rest of the pyramid with the same blur and downsample as the report. At the smallest level it tries every shift in a plus or minus 15 window: 961 shifts, but on a tiny image, so it is cheap. Then each finer level doubles the best shift and only refines by plus or minus 2: 25 shifts. Watch the colour ghosting shrink at every level and the shift grow from about (1, 8) to (6, 64) for red. In total about a thousand shifts per channel, where a single-scale search that can reach 64 pixels would need over sixteen thousand at the biggest size. Scores use gradient features and zero-mean NCC, the fix from the later slide. At the full scan the shifts double to about G (14, 60) and R (13, 129), matching the report.</aside>
 </section></div>
 
 <!-- 6 ============================================================ -->
@@ -429,6 +484,7 @@
 
 <script src="slides_assets/cathedral_plate.js"></script>
 <script src="slides_assets/align_demo.js"></script>
+<script src="slides_assets/pyramid_demo.js"></script>
 <script>
 (function () {
   var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));

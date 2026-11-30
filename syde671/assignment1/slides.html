@@ -184,11 +184,11 @@
   <div class="txt h" style="left:37px;top:389px;width:600px;font-size:20px">NCC = ⟨I₁, I₂⟩ / (‖I₁‖ ‖I₂‖) &nbsp; larger is better</div>
   <div class="txt" style="left:37px;top:427px;width:590px;font-size:18.5px">Divides out each channel's brightness, so it rewards matching structure rather than matching brightness. Used for the pyramid.</div>
   <div class="txt" style="left:37px;top:549px;width:590px;font-size:17px;color:var(--uw-grey)">Search window [−15, 15]²: 961 candidates per channel. L2 and NCC agree on 14 of 18 small plates and differ by 1 px on the other 4.</div>
-  <img class="img" src="slides_assets/l2_heatmap.png" alt="Heatmap of L2 scores for every candidate shift of green and red onto blue, plate 01007a" style="left:693px;top:144px;width:533px">
-  <img class="img" src="slides_assets/ncc_heatmap.png" alt="Heatmap of NCC scores for every candidate shift of green and red onto blue, plate 01007a" style="left:693px;top:394px;width:533px">
+  <img class="img" src="slides_assets/cathedral_l2_heatmap.png" alt="Heatmap of L2 scores for every candidate shift of green and red onto blue, cathedral plate; minimum at (2, 5) for green and (3, 12) for red" style="left:693px;top:144px;width:533px">
+  <img class="img" src="slides_assets/cathedral_ncc_heatmap.png" alt="Heatmap of NCC scores for every candidate shift of green and red onto blue, cathedral plate; maximum at (2, 5) for green and (3, 12) for red" style="left:693px;top:394px;width:533px">
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
   <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 4</div>
-  <aside class="notes">For every integer shift in a plus or minus 15 pixel window (961 candidates) I score how well the shifted channel matches blue. L2 compares raw brightness, so it is thrown off because each filter makes the same object brighter or darker. NCC divides each image by its norm, so it rewards matching structure. On small plates they agree on 14 of 18 and differ by one pixel on the other four. The heatmaps show every candidate shift for plate 01007a at the coarsest level; the red cross is the selected shift.</aside>
+  <aside class="notes">For every integer shift in a plus or minus 15 pixel window (961 candidates) I score how well the shifted channel matches blue. L2 compares raw brightness, so it is thrown off because each filter makes the same object brighter or darker. NCC divides each image by its norm, so it rewards matching structure. On small plates they agree on 14 of 18 and differ by one pixel on the other four. The heatmaps show the score of every candidate shift for the cathedral plate; each point is one shift (dx to the right, dy down), and the red cross is the best one: green (2, 5) and red (3, 12), for both L2 and NCC.</aside>
 </section></div>
 
 <!-- 4b =========================================================== -->

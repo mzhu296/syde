@@ -14,6 +14,7 @@
 
   var levels = [], nL = 0, ready = false, loading = false, started = false, playing = false, done = false;
   var L, k, win, scores, shift, best, tried, hold = 0, acc = 0, speedMul = 1, grads, crop, summaries;
+  var tBuild = 0, tGrad = 0, tSearch = 0, tL0 = 0, nL0 = 0;   /* wall-clock compute time, in ms */
   var CH = ["G", "R"];
   var COARSE_R = 15, FINE_R = 2, MIN_SIZE = 150, CROP_FRAC = 0.10, VIEW_MARGIN = 0.08;
 
@@ -81,13 +82,14 @@
     });
   }
   function build(base) {
+    var tb = performance.now();
     levels = [base];
     while (Math.min(levels[levels.length - 1].h, levels[levels.length - 1].w) >= 2 * MIN_SIZE) {
       var p = levels[levels.length - 1], q = { w: Math.ceil(p.w / 2), h: Math.ceil(p.h / 2), ch: {} };
       ["B", "G", "R"].forEach(function (n) { q.ch[n] = downsample(p.ch[n], p.w, p.h); });
       levels.push(q);
     }
-    nL = levels.length;
+    nL = levels.length; tBuild = performance.now() - tb;
     buildTracker();
     ready = true; loading = false;
     reset(false);
@@ -100,8 +102,10 @@
     var lv = levels[L], c0 = L === nL - 1 ? { G: [0, 0], R: [0, 0] } : { G: [best.G[0] * 2, best.G[1] * 2], R: [best.R[0] * 2, best.R[1] * 2] };
     win = { G: winFor(c0.G), R: winFor(c0.R) };
     scores = { G: new Float32Array(win.G.n * win.G.n).fill(NaN), R: new Float32Array(win.R.n * win.R.n).fill(NaN) };
+    var tg = performance.now();
     grads = { B: sobel(lv.ch.B, lv.w, lv.h), G: sobel(lv.ch.G, lv.w, lv.h), R: sobel(lv.ch.R, lv.w, lv.h) };
     crop = {};
+    tGrad += performance.now() - tg;
     CH.forEach(function (c) {
       var w = win[c], largest = Math.max(Math.abs(w.cx - w.r), Math.abs(w.cx + w.r), Math.abs(w.cy - w.r), Math.abs(w.cy + w.r));
       var m = Math.max(10 + largest, Math.floor(CROP_FRAC * Math.min(lv.h, lv.w)));
@@ -116,6 +120,12 @@
       : "Level " + L + ": prediction = 2 × previous, refine ±" + FINE_R);
     renderTracker();
     render(-1, -1);
+  }
+  function timedZncc(c, dx, dy) {
+    var t0 = performance.now(), v = zncc(c, dx, dy), dt = performance.now() - t0;
+    tSearch += dt;
+    if (L === 0) { tL0 += dt; nL0++; }
+    return v;
   }
   function zncc(c, dx, dy) {
     var lv = levels[L], w = lv.w, h = lv.h, cr = crop[c], m = cr.m, src = grads[c], gb = grads.B, sa = 0, saa = 0, sab = 0;
@@ -136,6 +146,7 @@
   function reset(autoplay) {
     if (!ready) return;
     L = nL - 1; best = { G: [0, 0], R: [0, 0] }; shift = { G: [0, 0], R: [0, 0] };
+    tGrad = 0; tSearch = 0; tL0 = 0; nL0 = 0;
     tried = 0; done = false; started = !!autoplay; playing = !!autoplay; hold = 0; summaries = [];
     startLevel();
     if (!autoplay) setStatus("Press Play: the pyramid search starts at the smallest image");
@@ -155,8 +166,10 @@
       done = true; playing = false;
       var m = Math.max(Math.abs(best.G[0]), Math.abs(best.G[1]), Math.abs(best.R[0]), Math.abs(best.R[1])), single = Math.pow(2 * m + 1, 2);
       setStatus("Done: G " + fs(best.G) + ", R " + fs(best.R) + " on the plate at this size");
-      $("pd-tried").innerHTML = "Pyramid: <b>" + tried.toLocaleString() + "</b> shifts per channel. A single-scale search that can reach ±" + m +
-        " needs <b>" + single.toLocaleString() + "</b> at the largest size.";
+      var nCoarse = (2 * COARSE_R + 1) * (2 * COARSE_R + 1), nFine = (2 * FINE_R + 1) * (2 * FINE_R + 1);
+      $("pd-tried").innerHTML = "Per channel, all " + nL + " levels together, the pyramid tries <b>" + tried.toLocaleString() + "</b> shifts (" +
+        nCoarse + " + " + (nL - 1) + " × " + nFine + "); a single-scale search reaching ±" + m + " needs <b>" + single.toLocaleString() + "</b>.";
+      $("pd-time").innerHTML = timeHtml(true);
       $("pd-final").textContent = "At the full 3800×3238 scan these double to about G (" + best.G[0] * 2 + ", " + best.G[1] * 2 + "), R (" + best.R[0] * 2 + ", " + best.R[1] * 2 +
         "). The report's full-resolution result is G (14, 60), R (13, 129).";
       $("pd-sr").textContent = "Pyramid alignment complete. Green " + fs(best.G) + ", red " + fs(best.R);
@@ -165,6 +178,16 @@
     }
     hold = performance.now() + 1100;
     L--; startLevel();
+  }
+  function fmt(ms) { return ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s"; }
+  function timeHtml(final) {
+    var total = tBuild + tGrad + tSearch;
+    var h = "Compute time (this browser): <b>" + fmt(total) + "</b> (pyramid " + fmt(tBuild) + " + edges " + fmt(tGrad) + " + search " + fmt(tSearch) + ")";
+    if (final && nL0 > 0) {
+      var m = Math.max(Math.abs(best.G[0]), Math.abs(best.G[1]), Math.abs(best.R[0]), Math.abs(best.R[1])), single = Math.pow(2 * m + 1, 2);
+      h += ". A single-scale search at the largest size: about <b>" + fmt(tL0 / nL0 * single) + "</b> per channel (estimated from the time of one shift here)";
+    }
+    return h + ".";
   }
   function fs(s) { return "(" + s[0] + ", " + s[1] + ")"; }
 
@@ -178,7 +201,7 @@
     for (var i = 0; i < steps && k < n; i++, k++) {
       CH.forEach(function (c) {
         var s = idxToShift(c, k);
-        scores[c][k] = zncc(c, s[0], s[1]); shift[c] = s;
+        scores[c][k] = timedZncc(c, s[0], s[1]); shift[c] = s;
       });
       lastG = lastR = k;
     }
@@ -235,6 +258,7 @@
   }
   function render(cg, cr) {
     drawComposite(); drawHeat("G", cg); drawHeat("R", cr); readout("G", cg); readout("R", cr);
+    if (!done) $("pd-time").innerHTML = timeHtml(false);
     if (!done) $("pd-tried").innerHTML = "Shifts tried per channel so far: <b>" + (tried + Math.max(0, k)).toLocaleString() + "</b>";
     updateButtons();
   }
@@ -272,7 +296,7 @@
     if (!ready || done) return;
     started = true; playing = true;
     var n = win.G.n * win.G.n;
-    for (; k < n; k++) CH.forEach(function (c) { var s = idxToShift(c, k); scores[c][k] = zncc(c, s[0], s[1]); });
+    for (; k < n; k++) CH.forEach(function (c) { var s = idxToShift(c, k); scores[c][k] = timedZncc(c, s[0], s[1]); });
     finishLevel();
   };
   var speeds = [0.25, 1, 4, 16], sp = $("pd-speed");

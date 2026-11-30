@@ -107,12 +107,12 @@
     .pd-step .r { min-height:1.35em; font-size:10.5px; }
     .pd-step.now { background:var(--uw-gold); }
     .pd-step.done { background:#000; color:#fff; }
-    .pcard { position:absolute; left:590px; width:653px; height:140px; padding:10px 14px; background:#f3f3f1; border-left:8px solid var(--uw-gold); }
+    .pcard { position:absolute; left:590px; width:653px; height:128px; padding:10px 14px; background:#f3f3f1; border-left:8px solid var(--uw-gold); }
     .pcard .lab { font:700 12px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; }
     .pcard .ln { font:15px/1.45 var(--ui-font); margin-top:5px; font-variant-numeric:tabular-nums; }
     .pcard .ln b { font-weight:700; }
     .pcard .sub { font:12px/1.4 var(--ui-font); color:#555; margin-top:3px; }
-    .pcard canvas { position:absolute; right:12px; top:8px; width:124px; height:124px; }
+    .pcard canvas { position:absolute; right:12px; top:6px; width:116px; height:116px; }
 
     @media (prefers-reduced-motion:no-preference) { .frame { animation:fade .18s ease-out; } }
     @keyframes fade { from { opacity:.0 } to { opacity:1 } }
@@ -202,6 +202,7 @@
     <div id="dm-status" class="txt h" style="left:590px;top:144px;width:650px;font-size:20px">Press Play</div>
     <div id="dm-shift" class="txt" style="left:590px;top:176px;width:380px;font:700 32px/1.1 var(--title-font);letter-spacing:.02em;white-space:pre">dx = 0   dy = 0</div>
 
+    <div id="dm-time" class="txt mono" style="left:880px;top:176px;width:360px;font-size:11.5px;line-height:1.4;color:#444;text-align:right">Compute time (this browser): –</div>
     <div class="score" style="left:590px;top:228px">
       <div class="lab">L2 distance · smaller is better</div>
       <div class="val" id="dm-l2">–</div>
@@ -271,14 +272,14 @@
 
     <div id="pd-status" class="txt h" style="left:590px;top:144px;width:653px;font-size:20px">Loading the plate (1.6 MB)…</div>
 
-    <div class="pcard" style="top:184px">
+    <div class="pcard" style="top:180px">
       <div class="lab">Green → Blue</div>
       <div class="ln">trying: <span id="pd-g-try">–</span></div>
       <div class="ln"><b>best: <span id="pd-g-best">not tried yet</span></b></div>
       <div class="sub" id="pd-g-plate"></div>
       <canvas id="pd-heat-G" width="124" height="124" role="img" aria-label="Score of every shift tried for green"></canvas>
     </div>
-    <div class="pcard" style="top:334px">
+    <div class="pcard" style="top:318px">
       <div class="lab">Red → Blue</div>
       <div class="ln">trying: <span id="pd-r-try">–</span></div>
       <div class="ln"><b>best: <span id="pd-r-best">not tried yet</span></b></div>
@@ -286,10 +287,11 @@
       <canvas id="pd-heat-R" width="124" height="124" role="img" aria-label="Score of every shift tried for red"></canvas>
     </div>
 
-    <div id="pd-tried" class="txt" style="left:590px;top:488px;width:653px;font:14px/1.45 var(--ui-font)">Shifts tried per channel so far: <b>0</b></div>
-    <div id="pd-final" class="txt" style="left:590px;top:530px;width:653px;font:12px/1.45 var(--ui-font);color:#444"></div>
+    <div id="pd-tried" class="txt" style="left:590px;top:458px;width:653px;font:14px/1.45 var(--ui-font)">Shifts tried per channel so far: <b>0</b></div>
+    <div id="pd-time" class="txt" style="left:590px;top:500px;width:653px;font:12.5px/1.45 var(--ui-font)"></div>
+    <div id="pd-final" class="txt" style="left:590px;top:555px;width:653px;font:12px/1.45 var(--ui-font);color:#444"></div>
 
-    <div class="txt" style="left:590px;top:582px;width:650px;font-size:0;display:flex;gap:8px;align-items:center">
+    <div class="txt" style="left:590px;top:596px;width:650px;font-size:0;display:flex;gap:8px;align-items:center">
       <button class="demo-btn primary" id="pd-play" type="button">Play</button>
       <button class="demo-btn" id="pd-next" type="button">Next level</button>
       <button class="demo-btn" id="pd-restart" type="button">Restart</button>

@@ -16,7 +16,7 @@
   var W, H, B, G, R, outW, outH, bb2;
   var chans, cache, shift, view = "G", metric = "ncc";
   var stage = 0, k = 0, playing = false, holdUntil = 0, acc = 0, started = false, done = false;
-  var perFrame = 3, out;
+  var perFrame = 3, out, tScore = 0, nScore = 0;
 
   /* ---------- load + split ---------- */
   var img = new Image();
@@ -44,7 +44,7 @@
   function score(chn, dx, dy) {
     var idx = (dy + R_) * N + (dx + R_);
     if (!isNaN(cache[chn].l2[idx])) return idx;
-    var src = chans[chn], sd = 0, ab = 0, aa = 0;
+    var t0 = performance.now(), src = chans[chn], sd = 0, ab = 0, aa = 0;
     for (var y = BORDER; y < H - BORDER; y++) {
       var rb = y * W, ra = (y - dy) * W - dx;
       for (var x = BORDER; x < W - BORDER; x++) {
@@ -54,6 +54,7 @@
     }
     cache[chn].l2[idx] = Math.sqrt(sd);
     cache[chn].ncc[idx] = ab / Math.sqrt(aa * bb2);
+    tScore += performance.now() - t0; nScore++;
     return idx;
   }
   function bests(chn) {
@@ -111,7 +112,14 @@
   }
   function fmtShift(s) { return "(" + s[0] + ", " + s[1] + ")"; }
   function sign(n) { return n < 0 ? "−" + Math.abs(n) : String(n); }
+  function timeText() {
+    if (!nScore) return "Compute time (this browser): \u2013";
+    var per = tScore / nScore;
+    return "Compute time (this browser): " + (tScore < 1000 ? Math.round(tScore) + " ms" : (tScore / 1000).toFixed(2) + " s") +
+      " for " + nScore.toLocaleString() + " shifts \u00b7 " + per.toFixed(2) + " ms per shift";
+  }
   function updateReadouts(curIdx) {
+    $("dm-time").textContent = timeText();
     var c = cache[view], bst = bests(view);
     if (curIdx >= 0 && !isNaN(c.l2[curIdx])) {
       $("dm-l2").textContent = c.l2[curIdx].toFixed(2);
@@ -141,6 +149,7 @@
     cache = { G: { l2: new Float32Array(CELLS).fill(NaN), ncc: new Float32Array(CELLS).fill(NaN) },
               R: { l2: new Float32Array(CELLS).fill(NaN), ncc: new Float32Array(CELLS).fill(NaN) } };
     shift = { G: [0, 0], R: [0, 0] };
+    tScore = 0; nScore = 0;
     view = "G"; stage = 0; k = 0; acc = 0; holdUntil = 0; done = false; started = !!autoplay; playing = !!autoplay;
     setStatus(autoplay ? "Stage 1 of 2: aligning GREEN to BLUE" : "Press Play: the red and green exposures start unaligned", "");
     render(-1);

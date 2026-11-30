@@ -1,0 +1,4 @@
+# unzipped data (regenerate from the zips); sphere .pcm = ground-truth flow, unused
+*.pcm
+*.ppm
+*.pgm

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SYDE 671 Assignment 5: single-scale Lucas-Kanade and Horn-Schunck optical flow on synthetic, sphere and corridor sequences.">
+  <title>SYDE 671 Assignment 5 | Optical Flow</title>
+  <style>
+    :root { --ink:#111; --muted:#4b5563; --rule:#9ca3af; --light-rule:#d1d5db; --accent:#075985; --paper:#fff; --canvas:#e9edf1; --soft:#f4f7f9; --result:#eef6fa; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:4.5rem; }
+    body { margin:0; color:var(--ink); background:var(--canvas); font-family:"Times New Roman",Times,serif; font-size:16px; line-height:1.52; }
+    a { color:var(--accent); text-underline-offset:.16em; }
+    a:hover { color:#9a3412; }
+    a:focus-visible { outline:3px solid #f59e0b; outline-offset:3px; border-radius:2px; }
+    img { max-width:100%; }
+    .skip-link { position:fixed; top:.5rem; left:.5rem; z-index:100; padding:.65rem .9rem; transform:translateY(-200%); background:#111; color:#fff; font:700 1rem Arial,Helvetica,sans-serif; }
+    .skip-link:focus { transform:translateY(0); }
+    .review-bar { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.65rem max(1rem,calc((100% - 1120px)/2)); border-bottom:1px solid #cbd5e1; background:rgba(248,250,252,.96); font-family:Arial,Helvetica,sans-serif; font-size:.86rem; backdrop-filter:blur(10px); }
+    .review-bar strong { letter-spacing:.04em; text-transform:uppercase; }
+    .review-bar nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.75rem; }
+    .review-bar a { font-weight:700; text-decoration:none; }
+    .paper { width:min(1120px,calc(100% - 2rem)); margin:2rem auto 4rem; padding:clamp(2rem,6vw,4.75rem); background:var(--paper); box-shadow:0 16px 44px rgba(15,23,42,.14); }
+    .paper-header { text-align:center; }
+    .paper-header .course { margin:0 0 .75rem; font-family:Arial,Helvetica,sans-serif; font-size:.85rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { max-width:820px; margin:0 auto .85rem; font-size:clamp(1.85rem,4.4vw,2.7rem); font-weight:400; line-height:1.12; }
+    .author-line { margin:0; font-size:1rem; }
+    .version-line { margin:.25rem 0 2rem; color:var(--muted); font-size:.9rem; }
+    .abstract { max-width:880px; margin:0 auto 2rem; padding:1rem 1.25rem; border-top:1.5px solid var(--ink); border-bottom:1px solid var(--rule); text-align:justify; }
+    .abstract p { margin:0 0 .6rem; }
+    .abstract p:last-child { margin-bottom:0; }
+    .label { font-variant:small-caps; font-weight:700; letter-spacing:.04em; }
+    .contents { margin:2rem 0 2.5rem; padding:1rem 1.2rem; border-left:3px solid var(--accent); background:var(--soft); font-family:Arial,Helvetica,sans-serif; font-size:.9rem; }
+    .contents strong { display:block; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.06em; }
+    .contents ol { columns:2; margin:0; padding-left:1.3rem; }
+    .contents li { margin:.25rem 0; padding-right:1rem; break-inside:avoid; }
+    .contents a { color:#1f2937; }
+    section { margin:0 0 2.5rem; scroll-margin-top:5rem; }
+    h2,h3 { break-after:avoid; }
+    h2 { margin:2.8rem 0 1rem; border-bottom:1px solid var(--ink); font-family:Arial,Helvetica,sans-serif; font-size:1.08rem; line-height:1.35; letter-spacing:.045em; text-align:center; text-transform:uppercase; }
+    h2.part-heading { margin-top:3.4rem; padding-bottom:.35rem; border-bottom:3px double var(--ink); font-size:1.3rem; }
+    h3 { margin:1.8rem 0 .55rem; font-size:1rem; font-style:italic; font-weight:700; }
+    section>p,.prose>p { margin:.55rem 0; text-align:justify; text-indent:1.35rem; }
+    section>p.no-indent,.no-indent { text-indent:0; }
+    section>ul { margin:.5rem 0; padding-left:1.8rem; text-align:justify; }
+    section>ul li { margin:.25rem 0; }
+    .equation { margin:1rem 0; padding:.35rem 1rem; overflow-x:auto; border-left:2px solid var(--rule); font-size:1.02rem; text-align:center; }
+    .result-box { margin:1rem 0; padding:.8rem 1rem; border-top:1.5px solid var(--accent); border-bottom:1px solid var(--accent); background:var(--result); text-align:center; }
+    .method-note { margin:1rem 0; padding:.75rem 1rem; border-left:3px solid #a16207; background:#fffbeb; text-align:justify; }
+    .table-wrap { margin:1.25rem 0 1.8rem; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; border-top:1.8px solid #000; border-bottom:1.8px solid #000; font-size:.88rem; line-height:1.3; font-variant-numeric:tabular-nums; }
+    caption { padding:0 0 .5rem; font-size:.82rem; line-height:1.25; text-align:center; text-transform:uppercase; }
+    thead { border-bottom:1px solid #000; }
+    th,td { padding:.4rem .5rem; text-align:center; vertical-align:middle; }
+    th { font-weight:700; }
+    td.left,th.left { text-align:left; }
+    tbody tr+tr { border-top:.5px solid var(--light-rule); }
+    figure { margin:1.2rem 0 1.6rem; break-inside:avoid; }
+    figure img { display:block; width:100%; height:auto; border:1px solid var(--light-rule); background:white; }
+    figure.narrow { max-width:620px; margin-left:auto; margin-right:auto; }
+    figure.medium { max-width:820px; margin-left:auto; margin-right:auto; }
+    figcaption { margin-top:.45rem; font-size:.84rem; line-height:1.35; text-align:justify; }
+    .fig-label { font-variant:small-caps; font-weight:700; }
+    .codeblock { margin:1rem 0 1.4rem; border:1px solid var(--light-rule); background:#f8fafc; break-inside:avoid; }
+    .codehead { padding:.25rem .7rem; border-bottom:1px solid var(--light-rule); background:#eef2f6; font:700 .82rem Arial,Helvetica,sans-serif; color:#334155; letter-spacing:.03em; }
+    pre { margin:0; padding:.7rem .85rem; overflow-x:auto; }
+    pre code { font:.85rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#0f172a; }
+    code { font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .downloads { display:flex; flex-wrap:wrap; gap:.55rem; margin:1rem 0 1.4rem; font-family:Arial,Helvetica,sans-serif; font-size:.9rem; }
+    .downloads a { display:inline-flex; align-items:center; min-height:2.25rem; padding:.42rem .7rem; border:1px solid #94a3b8; background:#f8fafc; color:#0f172a; font-weight:700; text-decoration:none; }
+    .downloads a:hover { border-color:var(--accent); color:var(--accent); }
+    .small { color:var(--muted); font-size:.88rem; }
+    .references { padding-left:1.4rem; font-size:.92rem; }
+    .references li { margin-bottom:.55rem; }
+    @media (max-width:680px) { .review-bar { align-items:flex-start; flex-direction:column; } .review-bar nav { justify-content:flex-start; } .paper { width:100%; margin:0; padding:1.5rem 1rem 3rem; box-shadow:none; } .contents ol { columns:1; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+    @media print {
+      @page { size:letter; margin:.6in; }
+      body { background:white; font-size:10pt; line-height:1.28; }
+      .skip-link,.review-bar,.contents,.downloads { display:none!important; }
+      .paper { width:auto; margin:0; padding:0; box-shadow:none; }
+      h1 { font-size:20pt; }
+      h2 { font-size:11pt; }
+      section { margin-bottom:.8rem; }
+      figure { margin:.7rem auto; }
+      figure,figure img,figcaption,.table-wrap,.result-box,.equation,.codeblock { break-inside:avoid; page-break-inside:avoid; }
+      figure.narrow { max-width:55%; }
+      figure.narrow img { width:auto; max-height:8.2in; margin:auto; }
+      .codeblock,.codeblock pre { overflow:visible; }
+      .codeblock pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
+      .codeblock code { font-size:7.5pt; }
+      a { color:inherit; text-decoration:none; }
+    }
+  </style>
+  <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="review-bar">
+  <strong>SYDE 671 · Assignment 5</strong>
+  <nav aria-label="Page links"><a href="../">Course home</a><a href="#setup">Setup</a><a href="#part-a">Part A: LK</a><a href="#part-b">Part B: HS</a><a href="#compare">Comparison</a><a href="#limits">Limitations</a><a href="#files">Files</a></nav>
+</div>
+<main class="paper" id="main-content" tabindex="-1">
+<header class="paper-header">
+  <p class="course">SYDE 671 · Introduction to Computer Vision · Assignment 5</p>
+  <h1>Optical Flow: Lucas&ndash;Kanade and Horn&ndash;Schunck</h1>
+  <p class="author-line">Assignment Report · Parts A and B</p>
+  <p class="version-line">Single-scale Lucas&ndash;Kanade and Horn&ndash;Schunck flow on synthetic, rotating-sphere and corridor sequences (borrowed from UCSD CS252A)</p>
+</header>
+
+<div class="abstract">
+  <p><span class="label">Abstract—</span>I implement single-scale Lucas&ndash;Kanade (LK) and Horn&ndash;Schunck (HS) optical flow in NumPy/SciPy and run both on the first frame pair of the synthetic texture, rotating sphere and Oxford corridor sequences. LK solves a per-window least-squares problem and refuses to output flow where the smallest eigenvalue of <i>A</i><sup>T</sup><i>A</i> is below &tau;&nbsp;=&nbsp;0.01; HS solves a global energy with a smoothness prior by Jacobi iteration. On the synthetic and sphere pairs the two methods agree on the dominant motion (about (&minus;0.36,&nbsp;0.85) px on the synthetic pair and about 0.5&ndash;0.9 px to the right on the sphere), but LK only returns 30&ndash;99% of the pixels depending on texture and window size, while HS fills the whole image. The corridor pair is hard for both, because the motion is larger than the first-order Taylor expansion allows. Two practical findings: the 16-bit corridor files need a custom reader, and HS with &lambda;&nbsp;=&nbsp;150 only works if &lambda; is interpreted for 0&ndash;255 intensities.</p>
+  <p><span class="label">Index Terms—</span>optical flow, Lucas&ndash;Kanade, Horn&ndash;Schunck, brightness constancy, aperture problem, structure tensor, regularization.</p>
+</div>
+
+<nav class="contents" aria-label="Table of contents"><strong>Contents</strong><ol>
+<li><a href="#setup">Setup and preprocessing</a></li>
+<li><a href="#part-a">Part A: Single-scale Lucas&ndash;Kanade</a></li>
+<li><a href="#a-results">A: Quiver plots</a></li>
+<li><a href="#a-disc">A: Does it work? Window-size tradeoffs</a></li>
+<li><a href="#part-b">Part B: Horn&ndash;Schunck</a></li>
+<li><a href="#b-results">B: Quiver plots and &lambda;</a></li>
+<li><a href="#compare">LK vs. HS</a></li>
+<li><a href="#limits">Limitations</a></li>
+<li><a href="#files">Files and credits</a></li>
+</ol></nav>
+
+<section id="setup">
+<h2>Setup and preprocessing</h2>
+<p class="no-indent"><strong>Scope.</strong> The assignment supplies all data (<code>synth</code>, <code>sphere</code>, <code>corridor</code>), so no images were captured. As required, every image is converted to grayscale (ITU-R 601 luma for the colour sphere frames) and scaled to [0,&nbsp;1]. Both methods use the same gradient estimate: each frame is smoothed with a Gaussian (&sigma;&nbsp;=&nbsp;1 px), spatial derivatives <i>I<sub>x</sub></i>, <i>I<sub>y</sub></i> are central differences averaged over the two frames, and the temporal derivative is <i>I<sub>t</sub></i>&nbsp;=&nbsp;<i>I</i><sub>2</sub>&nbsp;&minus;&nbsp;<i>I</i><sub>1</sub>. The flow is reported in pixels per frame, with <i>u</i> along +x (right) and <i>v</i> along +y (down). The plotted pairs are <code>synth_000/001</code>, <code>sphere.0/1</code> and <code>bt.000/001</code>.</p>
+<div class="method-note"><b>The corridor images are 16-bit.</b> <code>bt.*.pgm</code> files have a maximum value of 65535 and big-endian samples. My first loader (PIL converted to 8-bit grayscale) silently clipped them to all zeros, which made every gradient zero. The final <code>load_gray</code> parses the PNM header itself and divides by the header's maximum value, so all three sequences land in [0,&nbsp;1].</div>
+</section>
+
+<section id="part-a">
+<h2 class="part-heading">Part A: Single-Scale Lucas&ndash;Kanade</h2>
+</section>
+
+<section id="a-method">
+<h2>Method</h2>
+<p class="no-indent">Brightness constancy linearised to first order gives <i>I<sub>x</sub>u</i> + <i>I<sub>y</sub>v</i> + <i>I<sub>t</sub></i> = 0 at every pixel. LK assumes the flow is constant over a window and minimises the summed squared residual, giving the 2&times;2 normal equations</p>
+<div class="equation">\[
+\underbrace{\begin{bmatrix}\sum I_x^2 & \sum I_xI_y\\ \sum I_xI_y & \sum I_y^2\end{bmatrix}}_{A^{\mathsf T}A}
+\begin{bmatrix}u\\v\end{bmatrix}
+= -\begin{bmatrix}\sum I_xI_t\\ \sum I_yI_t\end{bmatrix}
+\]</div>
+<p class="no-indent"><b>Why rank 2?</b> If <i>A</i><sup>T</sup><i>A</i> has rank 1 the window contains a single gradient direction (a straight edge): motion along the edge changes nothing, so only the normal component of the flow is observable (the aperture problem). Rank 0 is a flat patch with no information. Only a window with two independent gradient directions (a corner or texture) determines both <i>u</i> and <i>v</i>. A reliable solve therefore needs both eigenvalues to be large, i.e. the <i>smallest</i> eigenvalue &lambda;<sub>min</sub> must exceed a threshold, which is what &tau; tests.</p>
+<p class="no-indent"><b>Implementation.</b> The window sums are box filters (<code>uniform_filter</code>, then multiplied by the window area, so the sums are true sums). &lambda;<sub>min</sub> has a closed form for a 2&times;2 symmetric matrix, and the 2&times;2 system is solved in closed form for all pixels at once. Pixels with &lambda;<sub>min</sub>&nbsp;&le;&nbsp;&tau; are set to NaN and are not drawn.</p>
+<div class="codeblock"><div class="codehead">optical_flow.py (Lucas&ndash;Kanade)</div><pre><code>def optical_flow(I1, I2, windowSize, tau=0.01, sigma=1.0):
+    &quot;&quot;&quot;Single-scale Lucas-Kanade optical flow.
+
+    I1, I2     : grayscale images in [0, 1] at t=1 and t=2
+    windowSize : (width, height) of the integration window
+    tau        : pixels whose smallest eigenvalue of the window-summed matrix
+                 A^T A is below tau get no flow (u=v=nan)
+    Returns u, v (x and y components, in pixels/frame).
+    &quot;&quot;&quot;
+    w, h = windowSize
+    Ix, Iy, It = gradients(I1, I2, sigma)
+
+    # Window *sums* of the entries of A^T A and A^T b (uniform_filter gives the
+    # mean, so multiply by the window area).
+    box = lambda a: uniform_filter(a, size=(h, w), mode=&quot;constant&quot;) * (w * h)
+    Sxx, Sxy, Syy = box(Ix * Ix), box(Ix * Iy), box(Iy * Iy)
+    Sxt, Syt = box(Ix * It), box(Iy * It)
+
+    # Smallest eigenvalue of [[Sxx, Sxy], [Sxy, Syy]] in closed form.
+    tr, det = Sxx + Syy, Sxx * Syy - Sxy ** 2
+    lam_min = 0.5 * (tr - np.sqrt(np.maximum(tr ** 2 - 4 * det, 0)))
+
+    valid = lam_min &gt; tau
+    det_safe = np.where(valid, det, 1.0)
+    u = (-Syy * Sxt + Sxy * Syt) / det_safe
+    v = (Sxy * Sxt - Sxx * Syt) / det_safe
+    u[~valid], v[~valid] = np.nan, np.nan
+    return u, v</code></pre></div>
+<div class="table-wrap"><table>
+<caption>Modifications and thresholds used</caption>
+<thead><tr><th class="left">Setting</th><th>Value</th><th class="left">Note</th></tr></thead>
+<tbody>
+<tr><td class="left">Threshold &tau; on &lambda;<sub>min</sub>(<i>A</i><sup>T</sup><i>A</i>)</td><td>0.01</td><td class="left">The suggested typical value. Applied to the window <i>sum</i>, not the mean (see below).</td></tr>
+<tr><td class="left">Pre-smoothing</td><td>Gaussian &sigma; = 1</td><td class="left">Applied to both frames before differentiating.</td></tr>
+<tr><td class="left">Spatial derivative</td><td>central difference</td><td class="left">Averaged over the two frames.</td></tr>
+<tr><td class="left">Window</td><td>uniform box</td><td class="left">No Gaussian weighting. Borders use zero padding.</td></tr>
+<tr><td class="left">Pyramid / warping</td><td>none</td><td class="left">Single scale, as the assignment specifies.</td></tr>
+</tbody></table></div>
+<p class="no-indent">The threshold depends on how the window is accumulated. With [0,1] images the typical <i>I<sub>x</sub></i><sup>2</sup> is only about 2&ndash;7&times;10<sup>-4</sup>. If &tau;&nbsp;=&nbsp;0.01 is compared with the window <i>mean</i> of the gradient products, every pixel on all three sequences is rejected. Comparing it with the window <i>sum</i> (equal to the matrix in the normal equations above) keeps &tau;&nbsp;=&nbsp;0.01 a sensible value, but it makes the test depend on the window area: a 5&times;5 window sums only 25 terms and fails everywhere on the synthetic image (Section&nbsp;<a href="#a-disc">A.3</a>).</p>
+</section>
+
+<section id="a-results">
+<h2>A.2 Quiver plots</h2>
+<p class="no-indent">Red arrows are drawn on frame 1 at a regular grid spacing of 4 px (synth), 5 px (sphere) and 8 px (corridor), at one pixel of flow per pixel of image (no arrow scaling), so very short arrows mean sub-pixel motion. Missing arrows are pixels rejected by &tau;.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.6rem">
+<figure><a href="media/lk_synth_9x9.png"><img src="media/lk_synth_9x9.png" alt="LK flow on the synthetic pair, 9 by 9 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1a.</span> SYNTH, 9&times;9. 53% of pixels valid.</figcaption></figure>
+<figure><a href="media/lk_synth_15x15.png"><img src="media/lk_synth_15x15.png" alt="LK flow on the synthetic pair, 15 by 15 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1b.</span> SYNTH, 15&times;15. 99% valid.</figcaption></figure>
+<figure><a href="media/lk_sphere_15x15.png"><img src="media/lk_sphere_15x15.png" alt="LK flow on the sphere pair, 15 by 15 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1c.</span> SPHERE, 15&times;15. 30% valid.</figcaption></figure>
+<figure><a href="media/lk_sphere_21x21.png"><img src="media/lk_sphere_21x21.png" alt="LK flow on the sphere pair, 21 by 21 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1d.</span> SPHERE, 21&times;21. 43% valid.</figcaption></figure>
+<figure><a href="media/lk_corridor_15x15.png"><img src="media/lk_corridor_15x15.png" alt="LK flow on the corridor pair, 15 by 15 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1e.</span> CORRIDOR, 15&times;15. 46% valid.</figcaption></figure>
+<figure><a href="media/lk_corridor_21x21.png"><img src="media/lk_corridor_21x21.png" alt="LK flow on the corridor pair, 21 by 21 window" loading="lazy"></a><figcaption><span class="fig-label">Fig. 1f.</span> CORRIDOR, 21&times;21. 66% valid.</figcaption></figure>
+</div>
+<div class="table-wrap"><table>
+<caption>LK summary at &tau; = 0.01 (flow statistics over valid pixels only)</caption>
+<thead><tr><th class="left">Pair / window</th><th>Valid pixels</th><th>Mean <i>u</i> (px)</th><th>Mean <i>v</i> (px)</th><th>95th pct |flow| (px)</th></tr></thead>
+<tbody>
+<tr><td class="left">SYNTH 9&times;9</td><td>53%</td><td>&minus;0.35</td><td>0.84</td><td>1.41</td></tr>
+<tr><td class="left">SYNTH 15&times;15</td><td>99%</td><td>&minus;0.36</td><td>0.85</td><td>1.47</td></tr>
+<tr><td class="left">SPHERE 15&times;15</td><td>30%</td><td>0.82</td><td>0.08</td><td>2.47</td></tr>
+<tr><td class="left">SPHERE 21&times;21</td><td>43%</td><td>0.89</td><td>0.06</td><td>2.47</td></tr>
+<tr><td class="left">CORRIDOR 15&times;15</td><td>46%</td><td>0.27</td><td>0.80</td><td>7.89</td></tr>
+<tr><td class="left">CORRIDOR 21&times;21</td><td>66%</td><td>0.30</td><td>0.86</td><td>7.68</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="a-disc">
+<h2>A.3 Does LK work well? Window-size tradeoffs</h2>
+<p class="no-indent"><b>Synthetic texture: yes.</b> The pair is random texture, rich in gradients in every direction, so <i>A</i><sup>T</sup><i>A</i> is well conditioned almost everywhere. The 15&times;15 field is nearly uniform at about (&minus;0.36,&nbsp;0.85) px, which looks like a rigid translation of a few tenths of a pixel horizontally and under one pixel vertically (the assignment supplies no ground truth, so I judge this visually and by agreement with HS, which gives (&minus;0.37,&nbsp;0.86)). With the 9&times;9 window only 53% of pixels pass &tau;, and the survivors cluster in the lower right where the texture is higher contrast (Fig.&nbsp;1a); the image is smoother in the upper left.</p>
+<p class="no-indent"><b>Sphere: partly.</b> Flow is recovered on the sphere's textured surface, and its mean is a rightward motion of about 0.8&ndash;0.9 px, consistent with the surface texture rotating horizontally across the view. But the field is sparse (30&ndash;43% of pixels) and concentrated in the lower half, where the surface texture has most contrast. Three things limit LK here. (i) The sphere's texture is soft and low contrast, so <i>I<sub>x</sub></i><sup>2</sup> sums are small. (ii) The background is a sinusoidal grating with a single orientation. Any window that sees only background is rank 1, so it is correctly rejected, and the background is also static (zero flow is the right answer, but LK cannot tell us that). (iii) A window straddling the sphere's silhouette mixes moving and static pixels, so the constant-flow assumption fails: that is why valid arrows appear in a halo outside the sphere and are noisy there (Fig.&nbsp;1d).</p>
+<p class="no-indent"><b>Corridor: poorly.</b> Only 46&ndash;66% of pixels pass &tau;. The arrows on the posters and door edges are coherent in places, but the field is noisy elsewhere and the 95th-percentile flow is 7&ndash;8 px, far larger than the typical motion. I see three causes. The camera moves forward, so the flow is an expansion whose size grows toward the image borders where the image motion is largest, and first-order LK is only valid for displacements of about one pixel or less (there is no pyramid or warping here). The floor and walls contain large uniform or saturated areas that fail the eigenvalue test. And the strong vertical edges of the door and posters have rank-1 windows that are only just above &tau;, which allows noisy normal-flow estimates through.</p>
+
+<h3>Window-size tradeoff</h3>
+<p class="no-indent">Figures&nbsp;2a&ndash;c sweep 5&times;5, 9&times;9, 15&times;15 and 31&times;31 windows at fixed &tau;. The percentage of valid pixels is:</p>
+<div class="table-wrap"><table>
+<caption>Percentage of pixels that pass &tau; = 0.01 as the window grows</caption>
+<thead><tr><th class="left">Pair</th><th>5&times;5</th><th>9&times;9</th><th>15&times;15</th><th>31&times;31</th></tr></thead>
+<tbody>
+<tr><td class="left">SYNTH</td><td>0%</td><td>53%</td><td>99%</td><td>100%</td></tr>
+<tr><td class="left">SPHERE</td><td>0%</td><td>6%</td><td>30%</td><td>51%</td></tr>
+<tr><td class="left">CORRIDOR</td><td>4%</td><td>19%</td><td>46%</td><td>86%</td></tr>
+</tbody></table></div>
+<figure><a href="media/lk_sweep_synth.png"><img src="media/lk_sweep_synth.png" alt="LK window sweep on synth" loading="lazy"></a><figcaption><span class="fig-label">Fig. 2a.</span> LK window sweep, SYNTH.</figcaption></figure>
+<figure><a href="media/lk_sweep_sphere.png"><img src="media/lk_sweep_sphere.png" alt="LK window sweep on sphere" loading="lazy"></a><figcaption><span class="fig-label">Fig. 2b.</span> LK window sweep, SPHERE.</figcaption></figure>
+<figure><a href="media/lk_sweep_corridor.png"><img src="media/lk_sweep_corridor.png" alt="LK window sweep on corridor" loading="lazy"></a><figcaption><span class="fig-label">Fig. 2c.</span> LK window sweep, CORRIDOR.</figcaption></figure>
+<ul>
+<li><b>Small window:</b> few equations per solve (25 for 5&times;5), so <i>A</i><sup>T</sup><i>A</i> is easily rank-deficient (aperture problem) and, when it passes, the solution is sensitive to noise. It localises motion boundaries well, and the constant-flow assumption is more accurate. Under the &tau; test it leaves most of the image without flow (0% on the synthetic and sphere pairs at 5&times;5).</li>
+<li><b>Large window:</b> more constraints per solve, so <i>A</i><sup>T</sup><i>A</i> has two large eigenvalues more often, the estimate is more stable, and coverage rises toward 100%. The cost is that the window is more likely to contain more than one motion or a depth discontinuity, which the constant-flow model cannot represent. The estimate is then a blend and motion boundaries are smeared (the halo outside the sphere in Fig.&nbsp;2b; the spread arrows near the corridor's edges in Fig.&nbsp;2c). It also assumes the flow is constant across a bigger area, which fails for rotation and expansion, and it costs more compute.</li>
+</ul>
+<p class="no-indent">In short, the window sets a bias&ndash;variance tradeoff: a small window has low bias but high variance and many aperture failures, a large window has low variance but oversmooths. Note that because &tau; is on the sum, enlarging the window also lowers the effective threshold per pixel, which accounts for part of the rise in coverage.</p>
+</section>
+
+<section id="part-b">
+<h2 class="part-heading">Part B: Horn&ndash;Schunck</h2>
+</section>
+
+<section id="b-method">
+<h2>Method</h2>
+<p class="no-indent">HS drops the local constant-flow assumption and instead minimises a global energy with a smoothness term over the whole image:</p>
+<div class="equation">\[
+E(u,v)=\iint \big(I_x u + I_y v + I_t\big)^2 + \lambda\big(\lVert\nabla u\rVert^2+\lVert\nabla v\rVert^2\big)\,dx\,dy
+\]</div>
+<p class="no-indent">Setting the Euler&ndash;Lagrange equations to zero and approximating the Laplacian by the difference from a local average gives a Jacobi iteration, with \(\bar u\), \(\bar v\) the weighted 8-neighbour averages (weights 1/6 for edge neighbours, 1/12 for corners):</p>
+<div class="equation">\[
+u \leftarrow \bar u - I_x\,\frac{I_x\bar u + I_y\bar v + I_t}{\lambda + I_x^2 + I_y^2},\qquad
+v \leftarrow \bar v - I_y\,\frac{I_x\bar u + I_y\bar v + I_t}{\lambda + I_x^2 + I_y^2}
+\]</div>
+<p class="no-indent">I start from zero flow and run 2000 iterations (in a check at &lambda;&nbsp;=&nbsp;150, the synthetic result was unchanged between 1000 and 5000 iterations, the corridor mean changed by a few hundredths of a pixel, and the sphere mean kept creeping up, from 0.45 to 0.53 px at the lowest &lambda; I tried, so the sphere is not fully converged; I kept 2000). Where the gradient is flat the data term vanishes and the update reduces to averaging neighbours, so flow is propagated into textureless regions from neighbouring textured ones. That is why HS has no need for a threshold and returns a dense field.</p>
+<div class="method-note"><b>&lambda; = 150 needs 0&ndash;255 units.</b> With the required [0,1] scaling, <i>I<sub>x</sub></i><sup>2</sup>&nbsp;+&nbsp;<i>I<sub>y</sub></i><sup>2</sup> is of order 10<sup>-3</sup> to 10<sup>-4</sup>, so &lambda;&nbsp;=&nbsp;150 dominates the denominator, the data term is ignored, and the iteration collapses to the zero flow (first panels in Figs.&nbsp;4a&ndash;c; the mean flow is 0.00 on all three pairs). The suggested value only makes sense for 0&ndash;255 intensities, where the gradients are 255&times; larger. I therefore interpret &lambda; in 0&ndash;255 units and use &lambda;/255<sup>2</sup> inside the [0,1] images, which gives numerically the same result as running on 0&ndash;255 data. All results labelled &lambda;&nbsp;=&nbsp;150 below use this convention.</div>
+<div class="codeblock"><div class="codehead">optical_flow.py (Horn&ndash;Schunck)</div><pre><code>_HS_KERNEL = np.array([[1, 2, 1], [2, 0, 2], [1, 2, 1]]) / 12.0  # HS weighted average
+
+
+def horn_schunck(I1, I2, lam=150.0, n_iter=2000, sigma=1.0, lam_in_255_units=True):
+    &quot;&quot;&quot;Horn-Schunck optical flow.
+
+    Minimises  sum (Ix u + Iy v + It)^2 + lam * (|grad u|^2 + |grad v|^2)
+    with Jacobi iterations  u = ubar - Ix (Ix ubar + Iy vbar + It)/(lam + Ix^2 + Iy^2).
+
+    The images are in [0, 1] but the suggested lam=150 only makes sense for
+    0-255 intensities (with [0,1] data Ix^2 ~ 1e-4 &lt;&lt; 150 and the flow collapses
+    to zero).  With lam_in_255_units=True, lam is therefore rescaled by 1/255^2,
+    which is exactly equivalent to running on 0-255 images.
+    &quot;&quot;&quot;
+    if lam_in_255_units:
+        lam = lam / 255.0 ** 2
+    Ix, Iy, It = gradients(I1, I2, sigma)
+    u, v = np.zeros_like(I1), np.zeros_like(I1)
+    denom = lam + Ix ** 2 + Iy ** 2
+    for _ in range(n_iter):
+        ub = convolve(u, _HS_KERNEL, mode=&quot;nearest&quot;)
+        vb = convolve(v, _HS_KERNEL, mode=&quot;nearest&quot;)
+        t = (Ix * ub + Iy * vb + It) / denom
+        u, v = ub - Ix * t, vb - Iy * t
+    return u, v</code></pre></div>
+</section>
+
+<section id="b-results">
+<h2>B.2 Quiver plots and &lambda;</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.6rem">
+<figure><a href="media/hs_synth_150.png"><img src="media/hs_synth_150.png" alt="Horn-Schunck on synth" loading="lazy"></a><figcaption><span class="fig-label">Fig. 3a.</span> SYNTH, &lambda; = 150.</figcaption></figure>
+<figure><a href="media/hs_sphere_150.png"><img src="media/hs_sphere_150.png" alt="Horn-Schunck on sphere" loading="lazy"></a><figcaption><span class="fig-label">Fig. 3b.</span> SPHERE, &lambda; = 150.</figcaption></figure>
+<figure><a href="media/hs_corridor_150.png"><img src="media/hs_corridor_150.png" alt="Horn-Schunck on corridor" loading="lazy"></a><figcaption><span class="fig-label">Fig. 3c.</span> CORRIDOR, &lambda; = 150.</figcaption></figure>
+</div>
+<div class="table-wrap"><table>
+<caption>Horn&ndash;Schunck flow statistics (whole image) for different &lambda;</caption>
+<thead><tr><th class="left">Pair</th><th class="left">&lambda;</th><th>Mean <i>u</i> (px)</th><th>Mean <i>v</i> (px)</th><th>95th pct |flow| (px)</th></tr></thead>
+<tbody>
+<tr><td class="left">SYNTH</td><td class="left">150 on [0,1] data (literal)</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td class="left">SYNTH</td><td class="left">15</td><td>&minus;0.37</td><td>0.86</td><td>1.56</td></tr>
+<tr><td class="left">SYNTH</td><td class="left"><b>150</b></td><td>&minus;0.37</td><td>0.86</td><td>1.52</td></tr>
+<tr><td class="left">SYNTH</td><td class="left">1500</td><td>&minus;0.36</td><td>0.85</td><td>1.47</td></tr>
+<tr><td class="left">SPHERE</td><td class="left">150 on [0,1] data (literal)</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td class="left">SPHERE</td><td class="left">15</td><td>0.49</td><td>0.09</td><td>2.33</td></tr>
+<tr><td class="left">SPHERE</td><td class="left"><b>150</b></td><td>0.48</td><td>0.09</td><td>2.28</td></tr>
+<tr><td class="left">SPHERE</td><td class="left">1500</td><td>0.45</td><td>0.08</td><td>2.04</td></tr>
+<tr><td class="left">CORRIDOR</td><td class="left">150 on [0,1] data (literal)</td><td>&minus;0.01</td><td>0.00</td><td>0.06</td></tr>
+<tr><td class="left">CORRIDOR</td><td class="left">15</td><td>0.34</td><td>&minus;0.25</td><td>19.10</td></tr>
+<tr><td class="left">CORRIDOR</td><td class="left"><b>150</b></td><td>0.28</td><td>0.38</td><td>10.61</td></tr>
+<tr><td class="left">CORRIDOR</td><td class="left">1500</td><td>0.21</td><td>0.70</td><td>6.10</td></tr>
+</tbody></table></div>
+<figure><a href="media/hs_sweep_synth.png"><img src="media/hs_sweep_synth.png" alt="HS lambda sweep on synth" loading="lazy"></a><figcaption><span class="fig-label">Fig. 4a.</span> &lambda; sweep, SYNTH (first panel: literal &lambda; = 150 on [0,1] data).</figcaption></figure>
+<figure><a href="media/hs_sweep_sphere.png"><img src="media/hs_sweep_sphere.png" alt="HS lambda sweep on sphere" loading="lazy"></a><figcaption><span class="fig-label">Fig. 4b.</span> &lambda; sweep, SPHERE.</figcaption></figure>
+<figure><a href="media/hs_sweep_corridor.png"><img src="media/hs_sweep_corridor.png" alt="HS lambda sweep on corridor" loading="lazy"></a><figcaption><span class="fig-label">Fig. 4c.</span> &lambda; sweep, CORRIDOR.</figcaption></figure>
+<p class="no-indent"><b>Does it work well?</b> On the synthetic pair, yes: the result is a nearly uniform translation that matches LK, and it is insensitive to &lambda; across two orders of magnitude because the texture gives a strong data term everywhere. On the sphere, HS gives flow inside the sphere that is rightward and strongest where the surface is textured (Fig.&nbsp;3b), matching the LK direction. Because HS has no rejection step it also spreads some small flow into the static background and across the silhouette, where the smoothness term blends the sphere's motion with its surroundings. The background gradient is only along one orientation, so HS is also subject to the aperture problem there; it is the regulariser that picks the smoothest consistent solution. On the corridor the HS field is the more plausible one: arrows point outward from the centre along the left wall, bottom and upper right, and are small in the far distance (Fig.&nbsp;3c), which is the expected pattern of forward camera motion. It is not clean, however: the field is irregular on the floor and right wall, with a few large vectors (95th percentile 10.6 px at &lambda;&nbsp;=&nbsp;150), again reflecting displacements outside the linearisation range.</p>
+<p class="no-indent"><b>Effect of &lambda;.</b> Small &lambda; trusts the data, giving more detail and more noise (on the corridor, &lambda;&nbsp;=&nbsp;15 produces erratic vectors up to 19 px). Large &lambda; trusts the prior, giving smoother and more coherent but shrunken flow (at &lambda;&nbsp;=&nbsp;1500 the corridor field is very uniform and the 95th percentile falls to 6.1 px; on the sphere the 95th-percentile flow drops from 2.33 to 2.04 px between &lambda;&nbsp;=&nbsp;15 and 1500). &lambda;&nbsp;=&nbsp;150 is a reasonable middle value for all three pairs.</p>
+</section>
+
+<section id="compare">
+<h2>LK vs. HS</h2>
+<div class="table-wrap"><table>
+<caption>Comparison of the two methods in these experiments</caption>
+<thead><tr><th class="left"></th><th class="left">Lucas&ndash;Kanade</th><th class="left">Horn&ndash;Schunck</th></tr></thead>
+<tbody>
+<tr><td class="left">Support</td><td class="left">Local window, constant flow</td><td class="left">Global, smoothness prior</td></tr>
+<tr><td class="left">Output density</td><td class="left">Sparse: 30&ndash;99% of pixels, only where &lambda;<sub>min</sub> &gt; &tau;</td><td class="left">Dense (100%), filled in from neighbours</td></tr>
+<tr><td class="left">Aperture problem</td><td class="left">Detected and rejected via &tau;</td><td class="left">Resolved by the prior, so unreliable areas get plausible but unverified flow</td></tr>
+<tr><td class="left">Motion boundaries</td><td class="left">Blended inside the window</td><td class="left">Blurred by the smoothness term</td></tr>
+<tr><td class="left">Parameters</td><td class="left">Window size, &tau;</td><td class="left">&lambda;, iterations</td></tr>
+<tr><td class="left">Cost</td><td class="left">One pass of box filters</td><td class="left">2000 iterations</td></tr>
+</tbody></table></div>
+<p class="no-indent">Both methods agree where both are reliable (the synthetic mean flows differ by about 0.01 px). The difference is in what they do when the data is weak: LK says &ldquo;no answer&rdquo;, HS says &ldquo;the smoothest answer&rdquo;. LK's output is therefore the better indicator of where the flow is actually measurable, while HS is better when a dense field is required.</p>
+</section>
+
+<section id="limits">
+<h2>Limitations</h2>
+<ul>
+<li><b>No ground truth.</b> The assignment data contains no ground-truth flow, so all accuracy statements are visual or based on LK/HS agreement. The statistics are means over the image, not errors.</li>
+<li><b>Single scale.</b> Both methods use a first-order Taylor expansion and are only reliable for sub-pixel to about one-pixel motion. The large corridor motion needs a pyramid with warping, which was not part of this assignment.</li>
+<li><b>&tau; and &lambda; are not tuned.</b> &tau;&nbsp;=&nbsp;0.01 and &lambda;&nbsp;=&nbsp;150 are the suggested values. The &lambda; interpretation (0&ndash;255 units) is my own decision, described above. I only varied the window size and &lambda;, not &sigma; or the number of iterations in the final results.</li>
+<li><b>Only the first frame pair</b> of each sequence was processed, as the assignment asks.</li>
+</ul>
+</section>
+
+<section id="files">
+<h2>Files and credits</h2>
+<div class="downloads">
+  <a href="optical_flow.py">optical_flow.py</a>
+  <a href="run_all.py">run_all.py</a>
+  <a href="outputs/stats.txt">outputs/stats.txt</a>
+  <a href="requirements.txt">requirements.txt</a>
+</div>
+<p class="no-indent small">Run <code>python run_all.py</code> from this folder (after unzipping the data into <code>data/</code>) to regenerate the figures in <code>media/</code> and the statistics in <code>outputs/stats.txt</code>. Assignment adapted from UCSD CS252A by the course staff; implementation uses NumPy, SciPy and Matplotlib.</p>
+</section>
+</main>
+</body>
+</html>

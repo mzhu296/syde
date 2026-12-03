@@ -164,7 +164,7 @@
       stage = 1; k = 0; holdUntil = performance.now() + 1300;
       setTimeout(function () { if (playing && stage === 1) { view = "R"; setStatus("Stage 2 of 2: aligning RED to BLUE", ""); } }, 1300);
     } else {
-      setStatus("Done: G " + fmtShift(shift.G) + ", R " + fmtShift(shift.R) + " (matches the report)", "Alignment complete. Green " + fmtShift(shift.G) + ", red " + fmtShift(shift.R));
+      setStatus("Done: G " + fmtShift(shift.G) + ", R " + fmtShift(shift.R), "Alignment complete. Green " + fmtShift(shift.G) + ", red " + fmtShift(shift.R));
       stage = 2; playing = false; done = true; updateReadouts(b);
     }
   }

@@ -114,6 +114,25 @@
     .pcard .sub { font:12px/1.4 var(--ui-font); color:#555; margin-top:3px; }
     .pcard canvas { position:absolute; right:12px; top:6px; width:116px; height:116px; }
 
+    table.abl { position:absolute; left:37px; top:144px; width:650px; border-collapse:collapse; font:19px/1.25 var(--body-font); }
+        table.abl th { background:#000; color:#fff; font:700 13px/1.3 var(--ui-font); letter-spacing:.04em; text-transform:uppercase; padding:10px 12px; text-align:left; }
+    table.abl td { padding:11px 12px; border-bottom:1px solid #d6d6d1; font-variant-numeric:tabular-nums; }
+    table.abl td:nth-child(n+2), table.abl th:nth-child(n+2) { text-align:center; }
+    table.abl tr.hl td { background:#fff4c9; font-weight:700; border-bottom-color:var(--uw-gold); }
+    table.abl tr.hl td:first-child { border-left:8px solid var(--uw-gold); }
+
+    .fx-sw { position:absolute; left:37px; width:573px; height:60px; display:flex; gap:12px; align-items:center; padding:8px 12px; background:#f3f3f1; border-left:8px solid var(--uw-gold); cursor:pointer; }
+    .fx-sw input { width:24px; height:24px; accent-color:#000; flex:none; }
+    .fx-sw b { font:700 15px/1.3 var(--ui-font); }
+    .fx-sw .d { font:13px/1.3 var(--ui-font); color:#444; }
+    .fx-sw:focus-within { outline:3px solid #0b57d0; outline-offset:2px; }
+    table.fx-t { position:absolute; left:37px; top:412px; width:573px; border-collapse:collapse; font:12.5px/1.3 var(--ui-font); }
+    table.fx-t th { background:#000; color:#fff; text-align:left; padding:6px 8px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:11px; }
+    table.fx-t td { padding:5px 8px; border-bottom:1px solid #d6d6d1; font-variant-numeric:tabular-nums; }
+    table.fx-t tr.ok td { background:#fff4c9; font-weight:700; }
+    table.fx-t tr.bad td { color:#8a1c1c; }
+    .demo-btn:disabled { opacity:.45; cursor:default; }
+
     @media (prefers-reduced-motion:no-preference) { .frame { animation:fade .18s ease-out; } }
     @keyframes fade { from { opacity:.0 } to { opacity:1 } }
     @media print { #bar,#notes{display:none!important} body{overflow:visible} #viewer{position:static;display:block} .frame{display:block!important;break-after:page;box-shadow:none;margin:0} }
@@ -302,43 +321,39 @@
   </div>
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
   <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 7</div>
-  <aside class="notes">This runs the final method live on plate 01007a, scaled to half size so the page stays small; the browser builds the rest of the pyramid with the same blur and downsample as the report. At the smallest level it tries every shift in a plus or minus 15 window: 961 shifts, but on a tiny image, so it is cheap. Then each finer level doubles the best shift and only refines by plus or minus 2: 25 shifts. Watch the colour ghosting shrink at every level and the shift grow from about (1, 8) to (6, 64) for red. In total about a thousand shifts per channel, where a single-scale search that can reach 64 pixels would need over sixteen thousand at the biggest size. Scores use gradient features and zero-mean NCC, the fix from the later slide. At the full scan the shifts double to about G (14, 60) and R (13, 129), matching the report.</aside>
+  <aside class="notes">This is the pyramid running live on plate 01007a, scaled to half size so the page stays small; the browser builds the rest of the pyramid with the same blur and downsample as the report. It scores shifts with plain NCC on raw pixel brightness, the same score as the earlier slides. At the smallest level it tries every shift in a plus or minus 15 window: 961 shifts, but on a tiny image, so it is cheap. Then each finer level doubles the best shift and only refines by plus or minus 2: 25 shifts. Watch the colour ghosting shrink at every level, and the shift grow to about (6, 65) for red. In total about a thousand shifts per channel, where a single-scale search that can reach 65 pixels would need over seventeen thousand at the biggest size. At the full scan the shifts double to about G (8, 60) and R (12, 130), close to the report's raw-pixel result. Close, but not exact: that is the next problem.</aside>
 </section></div>
 
 <!-- 6 ============================================================ -->
-<div class="frame"><section class="slide" aria-label="Slide 6: What worked, small plates">
+<div class="frame"><section class="slide" aria-label="Slide 8: What worked">
   <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
-  <h2 class="t">What worked: small plates</h2>
-  <img class="img" src="slides_assets/cath_grad.jpg" alt="Aligned cathedral plate" style="left:37px;top:144px;height:333px;width:392px">
-  <img class="img" src="slides_assets/monastery_grad.jpg" alt="Aligned monastery plate" style="left:450px;top:144px;height:333px;width:389px">
-  <img class="img" src="slides_assets/tobolsk_grad.jpg" alt="Aligned Tobolsk plate" style="left:863px;top:144px;height:333px;width:397px">
-  <span class="chip" style="left:37px;top:488px">CATHEDRAL: G (2, 5), R (3, 12)</span>
-  <span class="chip" style="left:450px;top:488px">MONASTERY: G (2, −3), R (2, 3)</span>
-  <span class="chip" style="left:863px;top:488px">TOBOLSK: G (3, 3), R (3, 6)</span>
-  <ul class="b" style="left:37px;top:539px;width:920px;font-size:18.5px">
-    <li>All 18 small plates align with no visible separation; the same offsets come out of L2, NCC and the pyramid</li>
-    <li>Three Library of Congress plates also work with no parameter changes; about 0.2 s per small plate</li>
+  <h2 class="t">What worked: small and large plates</h2>
+  <div class="txt h" style="left:37px;top:140px;font:700 26px/1 var(--title-font);text-transform:uppercase;letter-spacing:.02em">Small plates (18)</div>
+  <img class="img" src="slides_assets/cath_grad.jpg" alt="Aligned cathedral plate" style="left:37px;top:180px;height:150px;width:176px">
+  <img class="img" src="slides_assets/monastery_grad.jpg" alt="Aligned monastery plate" style="left:225px;top:180px;height:150px;width:175px">
+  <img class="img" src="slides_assets/tobolsk_grad.jpg" alt="Aligned Tobolsk plate" style="left:412px;top:180px;height:150px;width:179px">
+  <span class="chip sm" style="left:37px;top:340px">CATHEDRAL</span>
+  <span class="chip sm" style="left:225px;top:340px">MONASTERY</span>
+  <span class="chip sm" style="left:412px;top:340px">TOBOLSK</span>
+  <div class="txt mono" style="left:37px;top:368px;width:175px;font-size:11.5px;line-height:1.4">G (2, 5)<br>R (3, 12)</div>
+  <div class="txt mono" style="left:225px;top:368px;width:175px;font-size:11.5px;line-height:1.4">G (2, −3)<br>R (2, 3)</div>
+  <div class="txt mono" style="left:412px;top:368px;width:179px;font-size:11.5px;line-height:1.4">G (3, 3)<br>R (3, 6)</div>
+  <ul class="b" style="left:37px;top:430px;width:555px;font-size:17px">
+    <li>All 18 small plates align with no visible separation; L2, NCC and the pyramid give the same offsets</li>
+    <li>Three Library of Congress plates work with no tuning; about 0.2 s per plate</li>
   </ul>
-  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
-  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 6</div>
-  <aside class="notes">All 18 low-resolution plates align without visible channel separation, including the three Berkeley rubric images shown here. L2, NCC and the pyramid return the same offsets on cathedral, monastery and tobolsk. The final method takes about 0.2 seconds per small plate. Three extra Library of Congress plates also aligned with no parameter changes.</aside>
-</section></div>
-
-<!-- 7 ============================================================ -->
-<div class="frame"><section class="slide" aria-label="Slide 7: What worked, pyramid on large plates">
-  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
-  <h2 class="t">What worked: pyramid fixes large plates</h2>
-  <img class="img" src="slides_assets/p1725_ncc.jpg" alt="Plate 01725u aligned with single-scale NCC, showing strong coloured fringes" style="left:37px;top:144px;height:380px;width:440px">
-  <img class="img" src="slides_assets/p1725_grad.jpg" alt="Plate 01725u aligned with the pyramid, sharp with no fringes" style="left:504px;top:144px;height:380px;width:446px">
-  <span class="chip" style="left:37px;top:535px">SINGLE-SCALE NCC: R (13, −10)</span>
-  <span class="chip" style="left:504px;top:535px">FINAL PYRAMID: R (77, 162)</span>
-  <ul class="b" style="left:979px;top:144px;width:261px;font-size:17.5px">
+  <div class="txt h" style="left:660px;top:140px;font:700 26px/1 var(--title-font);text-transform:uppercase;letter-spacing:.02em">Large plates: 01725u</div>
+  <img class="img" src="slides_assets/p1725_ncc.jpg" alt="Plate 01725u aligned with single-scale NCC, showing strong coloured fringes" style="left:660px;top:180px;height:235px;width:272px">
+  <img class="img" src="slides_assets/p1725_grad.jpg" alt="Plate 01725u aligned with the final pyramid, sharp with no fringes" style="left:946px;top:180px;height:235px;width:276px">
+  <span class="chip sm" style="left:660px;top:425px">SINGLE-SCALE NCC: R (13, −10)</span>
+  <span class="chip sm" style="left:946px;top:425px">FINAL PYRAMID: R (77, 162)</span>
+  <ul class="b" style="left:660px;top:470px;width:580px;font-size:17px">
     <li>Red must move 162 px; a ±15 window stops at its boundary</li>
     <li>The pyramid reaches it in about 3.2 s per plate, well under the 1 minute target</li>
   </ul>
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
-  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 7</div>
-  <aside class="notes">On a full-resolution plate like 01725u the red channel has to move 162 pixels. Single-scale NCC is capped at 15 and returns a nonsense (13, minus 10). The pyramid carries the coarse estimate down and lands on (77, 162). The pyramid makes large displacements tractable.</aside>
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 8</div>
+  <aside class="notes">What worked. On the left, all 18 small plates align without visible channel separation, including the three Berkeley rubric images shown here, and L2, NCC and the pyramid return the same offsets. Three extra Library of Congress plates also aligned with no parameter changes, at about 0.2 seconds per plate. On the right, a full-resolution plate, 01725u: the red channel has to move 162 pixels. Single-scale NCC is capped at 15 and returns a nonsense (13, minus 10). The pyramid carries the coarse estimate down and lands on (77, 162); this image is the final method, which the next slides explain. So the pyramid fixes the range problem, but it gets us close, not exact.</aside>
 </section></div>
 
 <!-- 8 ============================================================ -->
@@ -362,27 +377,64 @@
 </section></div>
 
 <!-- 9 ============================================================ -->
-<div class="frame"><section class="slide" aria-label="Slide 9: The fix">
+<div class="frame"><section class="slide" aria-label="Slide 11: The fix">
   <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
-  <h2 class="t">The fix: edge features + zero-mean NCC</h2>
-  <ul class="b" style="left:37px;top:144px;width:560px;font-size:20px">
-    <li><span class="h">Sobel gradient magnitude</span> at every pyramid level: edges stay put when R, G, B brightness differs</li>
-    <li><span class="h">Zero-mean NCC:</span> unrelated shifts score near 0, not near 1</li>
-    <li><span class="h">Proportional crop</span> of at least 10% per side: plate borders never enter the score</li>
-    <li>Score peak 10–100× sharper (00458u green spread 0.0009 → 0.0202)</li>
-    <li>All 24 plates align; small plates unchanged to within 1 px; +0.6 s per large plate</li>
-  </ul>
-  <img class="img" src="slides_assets/d1007_ncc.jpg" alt="Plate 01007a detail, raw NCC: fringes" style="left:637px;top:144px;width:300px;height:225px">
-  <img class="img" src="slides_assets/d1007_grad.jpg" alt="Plate 01007a detail, gradient pyramid: sharp" style="left:949px;top:144px;width:300px;height:225px">
-  <img class="img" src="slides_assets/d458_ncc.jpg" alt="Plate 00458u detail, raw NCC: fringes" style="left:637px;top:381px;width:300px;height:225px">
-  <img class="img" src="slides_assets/d458_grad.jpg" alt="Plate 00458u detail, gradient pyramid: sharp" style="left:949px;top:381px;width:300px;height:225px">
-  <span class="chip sm" style="left:643px;top:150px">01007A · RAW NCC</span>
-  <span class="chip sm" style="left:955px;top:150px">01007A · GRADIENT</span>
-  <span class="chip sm" style="left:643px;top:387px">00458U · RAW NCC</span>
-  <span class="chip sm" style="left:955px;top:387px">00458U · GRADIENT</span>
+  <h2 class="t">The fix: change what we score</h2>
+  <div id="fix-demo" class="demo">
+    <label class="fx-sw" style="top:144px"><input type="checkbox" id="fx-edges"><span><b>Edge features (Sobel)</b><br><span class="d">edges stay put when R, G, B brightness differs</span></span></label>
+    <label class="fx-sw" style="top:212px"><input type="checkbox" id="fx-zm"><span><b>Zero-mean NCC</b><br><span class="d">unrelated shifts score near 0, not near 1</span></span></label>
+    <label class="fx-sw" style="top:280px"><input type="checkbox" id="fx-crop"><span><b>Crop at least 10% per side</b><br><span class="d">plate borders never enter the score</span></span></label>
+    <div class="txt" style="left:37px;top:358px;width:573px;font-size:0;display:flex;gap:8px;align-items:center">
+      <button class="demo-btn primary" id="fx-run" type="button">Run</button>
+      <button class="demo-btn" id="fx-base" type="button">Baseline</button>
+      <button class="demo-btn" id="fx-final" type="button">All three</button>
+    </div>
+    <table class="fx-t" aria-label="Results of each run">
+      <thead><tr><th scope="col">Run</th><th scope="col">Green</th><th scope="col">Red</th><th scope="col">Error</th><th scope="col">Peak</th></tr></thead>
+      <tbody id="fx-rows"></tbody>
+    </table>
+    <div class="txt" style="left:37px;top:600px;width:573px;font:12px/1.4 var(--ui-font);color:#555">Error = pixels away from the all-three result. Peak = best minus worst score in the last window (higher is sharper). Full-resolution report: all 24 plates align, +0.6 s per large plate.</div>
+
+    <canvas id="fx-canvas" class="abs" width="400" height="300" role="img" aria-label="Zoomed centre detail of plate 01657u with the red and green exposures overlaid on blue at the current shifts" style="left:650px;top:144px;width:460px;height:345px;background:#ddd"></canvas>
+    <canvas id="fx-heat-G" class="abs" width="112" height="112" role="img" aria-label="Score map for green" style="left:1128px;top:144px;width:112px;height:112px"></canvas>
+    <span class="chip sm" style="left:1128px;top:260px">G MAP</span>
+    <canvas id="fx-heat-R" class="abs" width="112" height="112" role="img" aria-label="Score map for red" style="left:1128px;top:300px;width:112px;height:112px"></canvas>
+    <span class="chip sm" style="left:1128px;top:416px">R MAP</span>
+    <span class="chip sm" style="left:650px;top:498px">01657U · CENTRE DETAIL, HALF SIZE</span>
+    <div id="fx-lvl" class="txt mono" style="left:650px;top:530px;width:590px;font-size:12px"></div>
+    <div id="fx-status" class="txt h" style="left:650px;top:556px;width:590px;font-size:20px">Loading the plate…</div>
+    <p class="sr" id="fx-sr" aria-live="polite"></p>
+  </div>
   <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
-  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 9</div>
-  <aside class="notes">Three changes with one fixed parameter set. Sobel gradient magnitude at every pyramid level, because an edge sits in the same place in all three exposures even when brightness differs. Zero-mean NCC so unrelated shifts score near zero instead of near one. And a proportional crop of at least 10 percent per side so borders never enter the score. The score peak becomes 10 to 100 times more distinct: on 00458u the best-to-worst spread goes from 0.0009 to 0.0202 for green. On the 18 small plates the result is unchanged or within 1 pixel, so nothing broke, and all 24 plates now align.</aside>
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 11</div>
+  <aside class="notes">This is the real pyramid search again, now on plate 01657u at half size, with the three changes as switches. First it runs the baseline: plain NCC on raw pixels. The shifts come out a few pixels off and you can see green and red fringes along the hair and cheek. Then it runs all three switches on: Sobel edges, zero-mean NCC and the 10 percent crop. The fringes disappear and the score map has a clear peak. You can switch each change on its own and press Run: edges alone and crop alone each help but do not fully fix this plate; edges plus crop gives the same shifts as all three, and zero-mean NCC mainly makes the peak sharper. The table keeps each run so you can compare shifts, error against the final result, and peak sharpness. On the full-resolution plates the score peak becomes 10 to 100 times more distinct, and all 24 plates align.</aside>
+</section></div>
+
+<!-- ablation =========================================================== -->
+<div class="frame"><section class="slide" aria-label="Slide 12: Ablation">
+  <div class="band"></div><div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h2 class="t">Which change matters? Ablation</h2>
+  <table class="abl">
+    <colgroup><col style="width:285px"><col style="width:235px"><col style="width:130px"></colgroup>
+    <thead><tr><th scope="col">Configuration</th><th scope="col">Large plates matching final (of 6)</th><th scope="col">Peak spread</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline: raw NCC</td><td>1</td><td>0.001</td></tr>
+      <tr><td>Zero-mean only</td><td>1</td><td>0.006</td></tr>
+      <tr><td>Crop only</td><td>4</td><td>0.002</td></tr>
+      <tr><td>Edges only</td><td>4</td><td>0.027</td></tr>
+      <tr class="hl"><td>Edges + crop</td><td>6</td><td>0.042</td></tr>
+      <tr class="hl"><td>All three (final)</td><td>6</td><td>0.071</td></tr>
+    </tbody>
+  </table>
+  <div class="txt" style="left:37px;top:496px;width:650px;font:12px/1.45 var(--ui-font);color:#555">Match = both channels within 1 px of the final shifts. Peak spread = best minus worst score (higher is sharper). Large plates: 00458u, 01007a, 01047u, 01657u, 01725u, 01861a.</div>
+  <ul class="b" style="left:740px;top:144px;width:500px;font-size:20px">
+    <li><span class="h">Edges + crop</span> reproduce the final shifts on <span class="h">all 24 plates</span> (6 large, 18 small)</li>
+    <li><span class="h">Edges alone</span> leave 00458u and 01657u 12 and 19 px off</li>
+    <li><span class="h">Zero-mean NCC</span> never changed a shift; it sharpens the peak (small plates 0.24 → 0.39)</li>
+  </ul>
+  <img class="logo" src="slides_assets/uw-logo.png" alt="University of Waterloo">
+  <div class="foot">SYDE 671 · Assignment 1 · Part 2</div><div class="page">Page 12</div>
+  <aside class="notes">I tested each change on its own and in pairs. Compared with the final method, edges plus the crop give the same shifts on all 24 plates: all 6 large plates and all 18 small ones. Edges alone fix four of the six large plates but leave 00458u and 01657u 12 and 19 pixels off. The crop alone helps but is not enough. Zero-mean NCC never changed which shift won; what it does is sharpen the score peak, from 0.042 to 0.071 on the large plates and from 0.24 to 0.39 on the small ones. So the offsets come from edges and the crop, and zero-mean adds margin. Match means both channels within one pixel of the final shifts.</aside>
 </section></div>
 
 <!-- 10 =========================================================== -->
@@ -486,7 +538,9 @@
 
 <script src="slides_assets/cathedral_plate.js"></script>
 <script src="slides_assets/align_demo.js"></script>
+<script src="slides_assets/pyramid_engine.js"></script>
 <script src="slides_assets/pyramid_demo.js"></script>
+<script src="slides_assets/fix_demo.js"></script>
 <script>
 (function () {
   var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));

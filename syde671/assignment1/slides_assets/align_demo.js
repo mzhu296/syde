@@ -221,6 +221,6 @@
     var f = root.closest(".frame");
     var active = f && f.classList.contains("active");
     if (active && !started && !reduce && B) { reset(true); }
-    if (!active) { playing = false; updateReadouts(-1); }
+    if (!active) { playing = false; if (B && cache) updateReadouts(-1); }
   });
 })();
